@@ -1,0 +1,15 @@
+{
+  "name": "@meridian/contracts",
+  "private": true,
+  "description": "Meridian smart contracts (Foundry). Scripts are thin wrappers around forge.",
+  "scripts": {
+    "build": "forge build --sizes",
+    "test": "forge test -vv",
+    "test:ci": "FOUNDRY_PROFILE=ci forge test -vv",
+    "coverage": "forge coverage --report summary --no-match-coverage \"(script|test)/\"",
+    "fmt": "forge fmt",
+    "deploy:sepolia": "forge script script/Deploy.s.sol --rpc-url base_sepolia --broadcast --verify -vvv",
+    "deploy:sepolia:noverify": "forge script script/Deploy.s.sol --rpc-url base_sepolia --broadcast -vvv",
+    "demo:sepolia": "forge script script/Demo.s.sol --rpc-url base_sepolia --broadcast -vvv"
+  }
+}

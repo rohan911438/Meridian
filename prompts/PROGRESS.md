@@ -1,0 +1,24 @@
+# Build progress
+
+| # | Prompt | Status | Notes |
+|---|---|---|---|
+| 00 | Project context | ✅ | Loaded each session |
+| 01 | Contracts setup | ✅ | Foundry 1.5.1, OZ 5.1.0, forge-std 1.9.4 (submodules), CI workflow, Base Sepolia RPC + Etherscan V2 config |
+| 02 | Test tokens + oracle | ⏳ | |
+| 03 | Risk config | ⏳ | |
+| 04 | Pool swaps | ⏳ | |
+| 05 | Pool vault | ⏳ | |
+| 06 | Backstop + MRD | ⏳ | |
+| 07 | Contract tests | ⏳ | |
+| 08 | Deploy + demo txns | ⏳ | |
+| 09 | Front-end scaffold | ⏳ | |
+| 10 | Landing page | ⏳ | |
+| 11 | Swap / Send | ⏳ | |
+| 12 | Vault dashboard | ⏳ | |
+| 13 | Markets + Stake | ⏳ | |
+| 14 | Services | ⏳ | |
+| 15 | Pitch + polish | ⏳ | |
+
+## Decisions log
+- **Foundry over Hardhat:** native fuzz and invariant testing (prompt 07), fast builds. Windows binaries installed to `~/.foundry/bin`.
+- **Secrets:** keys live in `contracts/.env` (gitignored). The front end gets its own `app/.env.local`.

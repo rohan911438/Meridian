@@ -62,10 +62,10 @@ flowchart LR
 
 | Service | Responsibility |
 |---|---|
-| **Quoter** | Computes indicative quotes for the UI and APIs. Optionally signs firm quotes (prop-AMM style) that the pool verifies against oracle bounds. |
-| **Keeper** | Pushes oracle updates (e.g. Pyth price updates) ahead of swaps and flips the market-hours state. |
-| **Indexer** | Indexes swaps, deposits and NAV for dashboards and the transactions page. |
-| **Front end** | Next.js + OnchainKit, Coinbase Smart Wallet (passkeys), paymaster-sponsored gas |
+| **Quoter** | `GET /api/quote?in=USDC&out=MXN&amount=200` reads `MeridianPool.quote()` and returns the amount out, rate, mid, fee, full spread breakdown and the swap call to execute. On-chain reverts are mapped to named errors. Signed firm quotes are a mainnet stretch goal. |
+| **Keeper** | `services/keeper`: pushes `setPrices` on a 480 s heartbeat or a >10 bps move, and flips `setMarketOpen` at Fri 22:00 / Sun 22:00 UTC. It runs as a loop or as a 5-minute GitHub Actions cron, and its key holds only the keeper role. |
+| **Indexer** | `GET /api/stats` computes volume, fees, average spread, a per-pair breakdown and recent swaps from `Swap`/`Deposit`/`Withdraw` logs, cached for 30 s. The app also reads events directly for charts. At testnet volume this replaces a separate Ponder service; Ponder takes over at mainnet scale. |
+| **Front end** | Next.js App Router with wagmi/viem, Coinbase Smart Wallet (passkeys), EIP-5792 batched approve+swap, and paymaster sponsorship when configured |
 
 ## Pricing engine
 
@@ -110,18 +110,18 @@ require(age ≤ maxAge && conf/price ≤ maxConf) # hard rejection
 
 ## Tech stack
 
-- **Contracts:** Solidity 0.8.x, OpenZeppelin 5, Foundry or Hardhat
+- **Contracts:** Solidity 0.8.24, OpenZeppelin 5.1, Foundry
 - **Chain:** Base Sepolia (chain ID 84532) → Base mainnet (8453)
 - **Oracles:** Pyth (FX feeds), Chainlink (where available)
-- **Front end:** Next.js (App Router), OnchainKit, wagmi/viem, Tailwind, Three.js (globe)
+- **Front end:** Next.js 15 (App Router), wagmi/viem, Tailwind, framer-motion, Three.js / react-three-fiber (globe)
 - **Wallet:** Coinbase Smart Wallet + paymaster (gasless)
-- **Infra:** Vercel (front end), a lightweight indexer (Ponder or a subgraph)
+- **Infra:** Vercel (front end + API routes), GitHub Actions (CI + keeper cron). A wide-range logs RPC is needed because sepolia.base.org caps `eth_getLogs` at 200 blocks.
 
-## Repo layout (planned)
+## Repo layout
 
 ```
 /docs        ← these documents
 /contracts   ← Solidity + tests + deploy scripts
-/app         ← Next.js front end
-/services    ← quoter, keeper, indexer
+/app         ← Next.js front end + /api/quote, /api/stats
+/services    ← keeper
 ```

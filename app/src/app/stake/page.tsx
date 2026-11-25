@@ -1,8 +1,11 @@
-export default function Page() {
-  return (
-    <section className="mx-auto max-w-page px-4 py-24 sm:px-6">
-      <div className="label">Stake</div>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight">Coming online…</h1>
-    </section>
-  );
+import type { Metadata } from "next";
+import { StakeClient } from "./StakeClient";
+
+export const metadata: Metadata = {
+  title: "Stake · Meridian",
+  description: "Stake $MRD to backstop Base's FX desk and earn a share of every spread, paid in real currencies.",
+};
+
+export default function StakePage() {
+  return <StakeClient />;
 }

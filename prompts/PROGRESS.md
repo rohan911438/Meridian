@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 00 | Project context | ✅ | Loaded each session |
 | 01 | Contracts setup | ✅ | Foundry 1.5.1, OZ 5.1.0, forge-std 1.9.4 (submodules), CI workflow, Base Sepolia RPC + Etherscan V2 config |
-| 02 | Test tokens + oracle | ⏳ | |
+| 02 | Test tokens + oracle | ✅ | TestStable (6dp, rate-limited faucet), IOracleAdapter, ManualOracleAdapter (keeper role, batch push, market hours, pegs). Pyth adapter deferred (stretch). 18 tests |
 | 03 | Risk config | ⏳ | |
 | 04 | Pool swaps | ⏳ | |
 | 05 | Pool vault | ⏳ | |

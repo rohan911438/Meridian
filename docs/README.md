@@ -14,6 +14,7 @@
 | 05 | [Tokenomics](./05-tokenomics.md) | `$MRD`: utility, backstop staking, fee flows, distribution |
 | 06 | [Testnet transactions](./06-testnet-transactions.md) | Live Base Sepolia deployments and demo transactions, with BaseScan links |
 | 07 | [Research & sources](./07-research.md) | Every data point used, with links |
+| 08 | [Pitch](./08-pitch.md) | 10-slide deck content and a shot-by-shot demo video script |
 
 ## The pitch in 30 seconds
 

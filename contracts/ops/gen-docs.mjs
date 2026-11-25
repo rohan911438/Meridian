@@ -46,12 +46,13 @@ let md = `# 06 · Testnet transactions (Base Sepolia)
 - **Deployer:** ${addr(d.deployer)}
 - **Keeper:** ${addr(d.keeper)}
 - **Deployment:** ${deployOk}/${deployTxs} transactions succeeded (block ${d.deployBlock})
+- **Source code:** all contracts verified (exact match) on [Sourcify](https://sourcify.dev)
 ${run ? `- **Demo run:** ${run.startedAt.replace("T", " ").slice(0, 19)} UTC · FX source: ${run.fxSource}\n` : ""}
 ## Deployed contracts
 
-| Contract | Role | Address | Creation tx |
-|---|---|---|---|
-${contracts.map(([k, role]) => `| ${k} | ${role} | ${addr(d[k])} | ${tx(creation[d[k].toLowerCase()])} |`).join("\n")}
+| Contract | Role | Address | Creation tx | Source |
+|---|---|---|---|---|
+${contracts.map(([k, role]) => `| ${k} | ${role} | ${addr(d[k])} | ${tx(creation[d[k].toLowerCase()])} | [✅ verified](https://repo.sourcify.dev/84532/${d[k]}) |`).join("\n")}
 
 ## Demo transactions
 

@@ -10,7 +10,7 @@
 | 05 | Pool vault | ✅ | Fresh-NAV gating, USDC-floor instant liquidity, request/claim/cancel withdrawal queue, pause blocks deposits not withdrawals, inflation-attack test. 13 tests |
 | 06 | Backstop + MRD | ✅ | Share-based staking (pro-rata slashing, no loops), multi-token fee accumulators, cooldown unstake (still slashable), capped coverLoss. MRD-test = TestStable(18dp). Fuzz found + fixed 1-wei rounding underflow. 11 tests |
 | 07 | Contract tests | ✅ | 77 tests: unit, fuzz, 3 invariants (8,192 calls each), demo scenario printing a table. Coverage 95.3% lines (Pool 90.7, Risk 95.3, Backstop 100, Oracle 100, Token 100) |
-| 08 | Deploy + demo txns | ⏳ | |
+| 08 | Deploy + demo txns | ✅ | 29/29 deploy txs, 9 contracts Sourcify exact-match, 12-step demo on-chain (incl. on-chain rejection), docs/06 auto-generated. BaseScan (Etherscan V2) verification pending API key |
 | 09 | Front-end scaffold | ⏳ | |
 | 10 | Landing page | ⏳ | |
 | 11 | Swap / Send | ⏳ | |

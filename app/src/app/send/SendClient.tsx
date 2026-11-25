@@ -92,9 +92,9 @@ export function SendClient() {
         </p>
 
         <div className="mt-10 grid max-w-md gap-3">
-          <SavingsRow label="Traditional bank" value={usd * BANK_RATE} muted />
-          <SavingsRow label="Remittance fintech" value={usd * FINTECH_RATE} muted />
-          <SavingsRow label="Meridian, live" value={quote?.feeUsd ?? 0} />
+          <SavingsRow label="Traditional bank" value={quote ? usd * BANK_RATE : undefined} muted />
+          <SavingsRow label="Remittance fintech" value={quote ? usd * FINTECH_RATE : undefined} muted />
+          <SavingsRow label="Meridian, live" value={quote?.feeUsd} />
           {quote && usd > 0 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-sm text-white/55">
               You keep <span className="num font-semibold text-teal">{fmtUsd(usd * BANK_RATE - quote.feeUsd)}</span> more
@@ -335,12 +335,12 @@ function MarketPill({ code, open }: { code: string; open: boolean }) {
   );
 }
 
-function SavingsRow({ label, value, muted }: { label: string; value: number; muted?: boolean }) {
+function SavingsRow({ label, value, muted }: { label: string; value?: number; muted?: boolean }) {
   return (
     <div className={`flex items-center justify-between rounded-2xl px-4 py-3 ${muted ? "bg-white/[0.02]" : "bg-gradient-to-r from-teal/15 to-blue/5 ring-1 ring-teal/20"}`}>
       <span className={muted ? "text-white/55" : "font-medium"}>{label}</span>
       <span className={`num text-lg font-semibold ${muted ? "text-white/45 line-through decoration-white/20" : "text-gradient"}`}>
-        {fmtUsd(value, 2)}
+        {value === undefined ? "—" : fmtUsd(value, 2)}
       </span>
     </div>
   );

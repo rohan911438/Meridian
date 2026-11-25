@@ -1,0 +1,15 @@
+{
+  "name": "@meridian/keeper",
+  "private": true,
+  "type": "module",
+  "description": "Keeps Meridian's oracle prices fresh and market-hours flags honest on Base Sepolia.",
+  "scripts": {
+    "tick": "node keeper.mjs --once",
+    "dry": "node keeper.mjs --once --dry-run",
+    "start": "node keeper.mjs --interval 120",
+    "test": "node --test test/market-hours.test.mjs"
+  },
+  "dependencies": {
+    "viem": "2.21.54"
+  }
+}

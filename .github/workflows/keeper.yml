@@ -1,0 +1,41 @@
+name: keeper
+
+# Keeps Meridian's Base Sepolia oracle fresh. Requires the repo secret KEEPER_PRIVATE_KEY
+# (a key holding only KEEPER_ROLE). Without it, the job exits early and does nothing.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check secret
+        id: guard
+        env:
+          KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "KEEPER_PRIVATE_KEY not set; skipping"; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.skip != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          node-version: 20
+      - name: Install
+        if: steps.guard.outputs.skip != 'true'
+        working-directory: services/keeper
+        run: npm install --no-audit --no-fund
+      - name: Tick
+        if: steps.guard.outputs.skip != 'true'
+        working-directory: services/keeper
+        env:
+          KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+          BASE_SEPOLIA_RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL }}
+        run: node keeper.mjs --once

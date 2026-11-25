@@ -7,6 +7,7 @@ import { erc20Abi } from "viem";
 import { poolAbi } from "@/lib/generated";
 import { ADDR, TOKENS } from "@/lib/tokens";
 import { usePool, oracleHealth } from "@/lib/usePool";
+import { useStats } from "@/lib/useStats";
 import { useExecute } from "@/lib/useExecute";
 import { fmtNum, fmtUsd, toUnits, ago } from "@/lib/format";
 import { InventoryDonut } from "@/components/vault/InventoryDonut";
@@ -20,6 +21,7 @@ export function VaultClient() {
   const [tab, setTab] = useState<"deposit" | "withdraw">("deposit");
   const [amount, setAmount] = useState("1000");
   const { execute, state, reset } = useExecute();
+  const { data: stats } = useStats();
 
   const user = useReadContracts({
     contracts: address
@@ -87,7 +89,7 @@ export function VaultClient() {
             <Stat label="Vault NAV" value={pool ? fmtUsd(pool.navUsd, 0) : "—"} hint="All currencies at oracle mid" />
             <Stat label="Share price" value={pool ? fmtNum(pool.sharePrice, 4) : "—"} hint="USDC per mvUSDC share" />
             <Stat label="Instant liquidity" value={pool ? fmtUsd(pool.instantLiquidity, 0) : "—"} hint={`Keeps ≥${(pool?.usdcFloorBps ?? 0) / 100}% in USDC`} />
-            <Stat label="LP share of fees" value={pool ? `${100 - pool.protocolShareBps / 100}%` : "—"} hint="Rest backs $MRD stakers" />
+            <Stat label="Fees earned" value={stats ? fmtUsd(stats.feesUsd * (1 - (pool?.protocolShareBps ?? 1500) / 10_000), 2) : "—"} hint={stats ? `From ${fmtUsd(stats.volumeUsd, 0)} volume · ${100 - (pool?.protocolShareBps ?? 1500) / 100}% to LPs` : "Indexed onchain"} />
           </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">

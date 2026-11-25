@@ -4,17 +4,17 @@ import { usePool, oracleHealth, type AssetState } from "@/lib/usePool";
 import { useQuote } from "@/lib/useQuote";
 import { fmtCompactUsd, fmtNum } from "@/lib/format";
 import { TOKENS } from "@/lib/tokens";
-import { DEMO_RUN } from "@/lib/generated";
+import { useStats } from "@/lib/useStats";
 
 export function LiveStats() {
   const { data } = usePool();
   const { quote } = useQuote("USDC", "MXN", 200_000_000n);
-  const onchainTx = 29 + (DEMO_RUN?.steps.length ?? 0);
+  const { data: idx } = useStats();
   const stats = [
     { label: "Liquidity in the desk", value: data ? fmtCompactUsd(data.navUsd) : "—", hint: "Live vault NAV" },
     { label: "USD → MXN spread", value: quote ? `${quote.spread.total} bps` : "—", hint: "Live, all-in" },
-    { label: "Currencies live", value: "4", hint: "USD · EUR · MXN · BRL" },
-    { label: "Onchain transactions", value: `${onchainTx}+`, hint: "Base Sepolia, verified" },
+    { label: "Volume settled", value: idx ? fmtCompactUsd(idx.volumeUsd) : "—", hint: idx ? `${idx.swaps} swaps · ${idx.traders} traders` : "Indexed onchain" },
+    { label: "Spread earned", value: idx ? `$${idx.feesUsd.toFixed(2)}` : "—", hint: "Paid by traders to the desk" },
   ];
 
   return (

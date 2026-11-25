@@ -82,6 +82,25 @@ contract MeridianPool is ERC4626, ReentrancyGuard {
     error ExposureExceeded(address token, uint256 exposureUsd, uint256 limit);
     error InsufficientLiquidity(address token, uint256 needed, uint256 available);
     error ZeroRecipient();
+    error NavUnavailable(address token);
+    error NotRequestOwner();
+    error RequestNotReady(uint256 claimableAt);
+    error RequestAlreadySettled();
+    error InsufficientUsdc(uint256 needed, uint256 available);
+
+    /// @notice A queued redemption. Shares are escrowed in the pool until claimed or cancelled.
+    struct WithdrawRequest {
+        address owner;
+        uint64 claimableAt;
+        bool settled;
+        uint256 shares;
+    }
+
+    WithdrawRequest[] public withdrawRequests;
+
+    event WithdrawQueued(uint256 indexed id, address indexed owner, uint256 shares, uint256 claimableAt);
+    event WithdrawClaimed(uint256 indexed id, address indexed owner, address receiver, uint256 assets, uint256 shares);
+    event WithdrawCancelled(uint256 indexed id, address indexed owner, uint256 shares);
 
     constructor(IERC20 usdc_, IOracleAdapter oracle_, RiskConfig risk_)
         ERC20("Meridian Vault USDC", "mvUSDC")
@@ -175,6 +194,120 @@ contract MeridianPool is ERC4626, ReentrancyGuard {
         return navUsd().mulDiv(10 ** IERC20Metadata(asset()).decimals(), usdcPrice);
     }
 
+    // ---------------------------------------------------------------------
+    // Vault: deposits & instant withdrawals
+    // ---------------------------------------------------------------------
+
+    /// @notice Deposits are disabled while paused.
+    function maxDeposit(address) public view override returns (uint256) {
+        return risk.paused() ? 0 : type(uint256).max;
+    }
+
+    /// @notice Mints are disabled while paused.
+    function maxMint(address) public view override returns (uint256) {
+        return risk.paused() ? 0 : type(uint256).max;
+    }
+
+    /// @notice Instant withdrawals are limited to USDC that can leave while keeping the USDC floor.
+    function maxWithdraw(address owner_) public view override returns (uint256) {
+        uint256 own = super.maxWithdraw(owner_);
+        uint256 liquid = instantLiquidity();
+        return own < liquid ? own : liquid;
+    }
+
+    /// @notice Share equivalent of {maxWithdraw}.
+    function maxRedeem(address owner_) public view override returns (uint256) {
+        uint256 own = balanceOf(owner_);
+        uint256 liquidShares = previewWithdraw(instantLiquidity());
+        return own < liquidShares ? own : liquidShares;
+    }
+
+    /// @notice USDC that can be withdrawn instantly while keeping USDC >= usdcFloorBps of NAV afterwards.
+    /// @dev Solves (U - w) / (N - w) >= f  =>  w <= (U - fN) / (1 - f).
+    function instantLiquidity() public view returns (uint256) {
+        uint256 u = IERC20(asset()).balanceOf(address(this));
+        uint256 n = totalAssets();
+        uint256 f = risk.globalConfig().usdcFloorBps;
+        uint256 floorAmt = n.mulDiv(f, BPS, Math.Rounding.Ceil);
+        if (u <= floorAmt) return 0;
+        return (u - floorAmt).mulDiv(BPS, BPS - f);
+    }
+
+    function deposit(uint256 assets, address receiver) public override nonReentrant returns (uint256) {
+        _requireFreshNav();
+        return super.deposit(assets, receiver);
+    }
+
+    function mint(uint256 shares, address receiver) public override nonReentrant returns (uint256) {
+        _requireFreshNav();
+        return super.mint(shares, receiver);
+    }
+
+    function withdraw(uint256 assets, address receiver, address owner_)
+        public
+        override
+        nonReentrant
+        returns (uint256)
+    {
+        _requireFreshNav();
+        return super.withdraw(assets, receiver, owner_);
+    }
+
+    function redeem(uint256 shares, address receiver, address owner_)
+        public
+        override
+        nonReentrant
+        returns (uint256)
+    {
+        _requireFreshNav();
+        return super.redeem(shares, receiver, owner_);
+    }
+
+    // ---------------------------------------------------------------------
+    // Vault: withdrawal queue (used when the USDC floor blocks instant exits)
+    // ---------------------------------------------------------------------
+
+    /// @notice Escrow `shares` and queue a redemption claimable after the cooldown.
+    function requestRedeem(uint256 shares) external nonReentrant returns (uint256 id) {
+        if (shares == 0) revert ZeroAmount();
+        _transfer(msg.sender, address(this), shares);
+        uint64 claimableAt = uint64(block.timestamp + risk.globalConfig().withdrawCooldown);
+        id = withdrawRequests.length;
+        withdrawRequests.push(
+            WithdrawRequest({owner: msg.sender, claimableAt: claimableAt, settled: false, shares: shares})
+        );
+        emit WithdrawQueued(id, msg.sender, shares, claimableAt);
+    }
+
+    /// @notice Redeem a matured request at the current share price. Ignores the USDC floor.
+    function claimRedeem(uint256 id, address receiver) external nonReentrant returns (uint256 assets) {
+        WithdrawRequest storage r = withdrawRequests[id];
+        if (r.owner != msg.sender) revert NotRequestOwner();
+        if (r.settled) revert RequestAlreadySettled();
+        if (block.timestamp < r.claimableAt) revert RequestNotReady(r.claimableAt);
+        _requireFreshNav();
+        assets = previewRedeem(r.shares);
+        uint256 available = IERC20(asset()).balanceOf(address(this));
+        if (assets > available) revert InsufficientUsdc(assets, available);
+        r.settled = true;
+        _withdraw(address(this), receiver, address(this), assets, r.shares);
+        emit WithdrawClaimed(id, msg.sender, receiver, assets, r.shares);
+    }
+
+    /// @notice Cancel a pending request and return the escrowed shares.
+    function cancelRedeem(uint256 id) external nonReentrant {
+        WithdrawRequest storage r = withdrawRequests[id];
+        if (r.owner != msg.sender) revert NotRequestOwner();
+        if (r.settled) revert RequestAlreadySettled();
+        r.settled = true;
+        _transfer(address(this), msg.sender, r.shares);
+        emit WithdrawCancelled(id, msg.sender, r.shares);
+    }
+
+    function withdrawRequestCount() external view returns (uint256) {
+        return withdrawRequests.length;
+    }
+
     /// @notice Pool NAV in USD (1e18), valued at oracle mid using last known prices.
     function navUsd() public view returns (uint256 total) {
         address[] memory list = risk.assets();
@@ -231,6 +364,21 @@ contract MeridianPool is ERC4626, ReentrancyGuard {
         if (bal == 0) return 0;
         IOracleAdapter.PriceData memory d = oracle.getPrice(token);
         return bal.mulDiv(d.price, 10 ** IERC20Metadata(token).decimals());
+    }
+
+    /// @dev Reverts if any held asset's price is beyond its hard staleness limit, so nobody can enter or
+    ///      exit the vault against a stale NAV.
+    function _requireFreshNav() internal view {
+        address[] memory list = risk.assets();
+        for (uint256 i; i < list.length; ++i) {
+            address t = list[i];
+            if (IERC20(t).balanceOf(address(this)) == 0) continue;
+            RiskConfig.AssetConfig memory c = risk.assetConfig(t);
+            IOracleAdapter.PriceData memory d = oracle.getPrice(t);
+            uint256 age = block.timestamp > d.updatedAt ? block.timestamp - d.updatedAt : 0;
+            uint256 maxAge = d.marketOpen ? c.maxAgeOpen : c.maxAgeClosed;
+            if (age > maxAge) revert NavUnavailable(t);
+        }
     }
 
     function _checkTradeSize(address tokenIn, address tokenOut, Quote memory q) internal view {

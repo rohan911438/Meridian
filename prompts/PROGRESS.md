@@ -17,7 +17,7 @@
 | 12 | Vault dashboard | ✅ | Deposit / withdraw / auto-queue past instant liquidity (previewWithdraw), NAV, share price, fees earned (indexer), inventory donut vs target, oracle risk panel |
 | 13 | Markets + Stake | ✅ | Markets: per-asset oracle table with live spread + reasons, spread chart + recent swaps from events, keeper-only demo controls. Stake: stake/cooldown/withdraw/claim, max slash, loss history. Plus /proof page |
 | 14 | Services | ✅ | Keeper (heartbeat 480 s / 10 bps deviation, market hours, 6 tests, GH Actions cron, live ticks on Sepolia). /api/stats event indexer, /api/quote public quoter. Stale-price circuit breaker proven on-chain (StalePrice revert → keeper refresh → fill) |
-| 15 | Pitch + polish | ⏳ | |
+| 15 | Pitch + polish | ✅ | Judge-ready README (screenshots, 2-min try path, proof table, mermaid architecture), track mapping in docs/02, 10-slide deck content + demo shot list (docs/08) and a Slides deck, MIT license, QA pass (console, overflow, links, loading states, branded 404). Open items for the user: Vercel deploy, paymaster URL, demo video recording, hackathon track confirmation |
 
 ## Decisions log
 - **Foundry over Hardhat:** native fuzz and invariant testing (prompt 07), fast builds. Windows binaries installed to `~/.foundry/bin`.

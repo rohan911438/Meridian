@@ -38,7 +38,7 @@ export function InventoryDonut({ assets }: { assets: AssetState[] }) {
     });
   };
   return (
-    <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-center gap-6 2xl:flex-row">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0">
         <circle cx={c} cy={c} r={92} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth={16} />
         {ring(92, "weightBps", 16, 1)}

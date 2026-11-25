@@ -85,7 +85,7 @@ export function VaultClient() {
 
           <div className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Stat label="Vault NAV" value={pool ? fmtUsd(pool.navUsd, 0) : "—"} hint="All currencies at oracle mid" />
-            <Stat label="Share price" value={pool ? fmtNum(pool.sharePrice * 1e6, 4) : "—"} hint="USDC per 1M mvUSDC" />
+            <Stat label="Share price" value={pool ? fmtNum(pool.sharePrice, 4) : "—"} hint="USDC per mvUSDC share" />
             <Stat label="Instant liquidity" value={pool ? fmtUsd(pool.instantLiquidity, 0) : "—"} hint={`Keeps ≥${(pool?.usdcFloorBps ?? 0) / 100}% in USDC`} />
             <Stat label="LP share of fees" value={pool ? `${100 - pool.protocolShareBps / 100}%` : "—"} hint="Rest backs $MRD stakers" />
           </div>
@@ -176,7 +176,7 @@ export function VaultClient() {
                 <Line k="Your position" v={fmtUsd(positionUsd, 2)} />
                 <Line k="Your share of the desk" v={`${fmtNum(myShare * 100, 3)}%`} />
                 {tab === "deposit" && pool && (
-                  <Line k="You'll receive" v={`${fmtNum(Number(units) / 1e6 / pool.sharePrice / 1e6, 4)}M mvUSDC`} />
+                  <Line k="You'll receive" v={`${fmtNum(Number(units) / 1e6 / pool.sharePrice, 4)} mvUSDC`} />
                 )}
                 {overMax && (
                   <div className="rounded-xl bg-blue/10 px-3 py-2 text-xs text-blue">

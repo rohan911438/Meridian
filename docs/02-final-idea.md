@@ -64,3 +64,16 @@ We listed Base's gaps compared with Solana and Ethereum, checked each one agains
 | FX markets close on weekends | Wider spreads and lower size limits while closed. Never quote a frozen price as if it were live. |
 | Inventory imbalance (everyone buys MXNe) | Inventory-skew pricing, per-asset caps, rebalancing through issuer mint/redeem |
 | Regulation (FX, money transmission) | Non-custodial protocol. The consumer front end handles compliance per region. |
+
+## Why Meridian fits the tracks
+
+The hackathon's exact tracks still need confirming before submission. Meridian maps onto each of Base's stated priorities:
+
+| Track / priority | Why Meridian fits | Evidence in the build |
+|---|---|---|
+| **Stablecoin payments** | It turns "send dollars" into "send pesos, euros or reais", which is the last mile Base's payment story is missing. | Wise-style `/send` flow, $200 → MXN for about 40¢ on-chain, share card |
+| **DeFi** | An oracle-priced market maker with a user-owned ERC-4626 vault. That is a new primitive on Base: Solana-style prop-AMM pricing plus Hyperliquid-style HLP ownership. | `MeridianPool`, five-part spread, withdrawal queue, 77 tests, invariants |
+| **RWA / tokenization** | FX stablecoins are the most-used real-world asset. The same oracle-priced engine extends to tokenized stocks and T-bills during market hours. | Market-hours logic and closed-market premium, already built for off-hours assets |
+| **Consumer** | Passkey sign-in with no seed phrase, a one-tap faucet, batched approve+swap, and plain-language errors instead of hex. | Coinbase Smart Wallet, EIP-5792 batching, `ERROR_COPY` |
+| **Infrastructure / builders** | Any wallet or payroll app can route FX through one contract or one HTTP call. | `GET /api/quote`, verified contracts, keeper as a reusable service |
+| **Safety** | The contract refuses to fill rather than guess, and this is proven with real reverted transactions. | `ConfidenceTooWide` and `StalePrice` reverts on Base Sepolia (docs/06) |

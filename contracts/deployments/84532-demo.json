@@ -1,0 +1,159 @@
+{
+  "runs": [
+    {
+      "startedAt": "2026-11-25T19:24:06.005Z",
+      "actor": "0x984e57E9311F461b08d81De9E500A4E7A34f0485",
+      "steps": [
+        {
+          "label": "Push oracle prices",
+          "details": "EUR $1.0935, MXN $0.05076 (ECB via Frankfurter (2026-11-25))",
+          "hash": "0x92e993669ca794fe6cf57c9f88aee7a68e220d890bd00447fdd5b10934b5371d",
+          "block": 63563941,
+          "status": "success",
+          "result": "prices fresh"
+        },
+        {
+          "label": "LP deposit",
+          "details": "10,000 mUSDC → vault shares",
+          "hash": "0xc9eaea5b5503e44af6e4fc66e120bd351cfe9fb0065a2050fc5de950a7b8bc97",
+          "block": 63563985,
+          "status": "success",
+          "result": "vault shares held: 43,999.97"
+        },
+        {
+          "label": "Send $200 → Mexico",
+          "details": "200 mUSDC → mMXN (market open)",
+          "hash": "0x350d51690987694387619f1defb69b6661ae3eaa18f7e1f8711fd9ed33ea7f0c",
+          "block": 63564002,
+          "status": "success",
+          "result": "3,933.696 mMXN · spread 16 bps",
+          "spreadBps": 16
+        },
+        {
+          "label": "Swap $500 → EUR",
+          "details": "500 mUSDC → mEURC",
+          "hash": "0xb49dd5ffdb918f256b699b13d72bf98655a0d2ca5b4de49dee11f854dd1bf5e2",
+          "block": 63564016,
+          "status": "success",
+          "result": "456.742 mEURC · spread 11 bps"
+        },
+        {
+          "label": "Market closes",
+          "details": "MXN reference market → closed",
+          "hash": "0x44a7c5ec9a70febfe20cd4f15be74c7b82d05095314c4235c6a9dc3b7396a320",
+          "block": 63564028,
+          "status": "success",
+          "result": "closed premium active"
+        }
+      ],
+      "fxSource": "ECB via Frankfurter (2026-11-25)",
+      "failed": true,
+      "finishedAt": "2026-11-25T19:24:36.283Z"
+    },
+    {
+      "startedAt": "2026-11-25T19:24:47.786Z",
+      "actor": "0x984e57E9311F461b08d81De9E500A4E7A34f0485",
+      "steps": [
+        {
+          "label": "Push oracle prices",
+          "details": "EUR $1.0935, MXN $0.05076 (ECB via Frankfurter (2026-11-25))",
+          "hash": "0x56d109f6ba89744353f855216751696dec940d59122aca40c8e90116c58e488f",
+          "block": 63564112,
+          "status": "success",
+          "result": "prices fresh"
+        },
+        {
+          "label": "LP deposit",
+          "details": "10,000 mUSDC → vault shares",
+          "hash": "0x212aa39339f0d3881e787a4d9ea641a446df50b16826536be07dfcdb82829249",
+          "block": 63564165,
+          "status": "success",
+          "result": "vault shares held: 47,999.92"
+        },
+        {
+          "label": "Send $200 → Mexico",
+          "details": "200 mUSDC → mMXN (market open)",
+          "hash": "0x1d152f14b615bd218cfd595c48db83eaacffd82d4bb4080c0ece0936230def73",
+          "block": 63564221,
+          "status": "success",
+          "result": "3,931.726 mMXN · spread 21 bps",
+          "spreadBps": 21
+        },
+        {
+          "label": "Swap $500 → EUR",
+          "details": "500 mUSDC → mEURC",
+          "hash": "0x1d858aa9adeaffccb555392d1c1a297ee05468a1827adb2b984ee6506525f997",
+          "block": 63564233,
+          "status": "success",
+          "result": "456.5591 mEURC · spread 15 bps"
+        },
+        {
+          "label": "Market closes",
+          "details": "MXN reference market → closed",
+          "hash": "0xac94dc799da34a6ed323b55ce82aeb12db05dfc9465ccfafa11ad157a6c354d9",
+          "block": 63564246,
+          "status": "success",
+          "result": "closed premium active"
+        },
+        {
+          "label": "Send $200 → Mexico (closed)",
+          "details": "200 mUSDC → mMXN (market closed)",
+          "hash": "0xf04fde1058b65ed6b6e4f7830d433eef68f5f1d442503272d79b9951159031a9",
+          "block": 63564258,
+          "status": "success",
+          "result": "3,921.876 mMXN · spread 46 bps (+25 bps closed premium)"
+        },
+        {
+          "label": "Oracle confidence widens",
+          "details": "EUR confidence → 2% (limit 1%)",
+          "hash": "0x59c2b3550a76a2a2c484189e18ce8f69cfe0df0ae80cf8b8599d819d7df607af",
+          "block": 63564308,
+          "status": "success",
+          "result": ""
+        },
+        {
+          "label": "Swap rejected on-chain",
+          "details": "100 mUSDC → mEURC with 2% oracle confidence",
+          "hash": "0xba5199b0ce8245d57eb72de52642f2e4174382598cf9f453d939fcd84b0f22c7",
+          "block": 63564380,
+          "status": "reverted (expected)",
+          "result": "ConfidenceTooWide — no fill outside oracle bounds"
+        },
+        {
+          "label": "Oracle confidence restored",
+          "details": "EUR confidence → 1 bp",
+          "hash": "0xa8a90eb77282f4e9fe083e063a7523a430477bde2e8f6f5cedce944e66264104",
+          "block": 63564392,
+          "status": "success",
+          "result": ""
+        },
+        {
+          "label": "Market reopens",
+          "details": "MXN reference market → open",
+          "hash": "0x39b15222e95ec3389435baff04b0138cb4c688ca0bbf5d2a856c49f362c99fc0",
+          "block": 63564403,
+          "status": "success",
+          "result": ""
+        },
+        {
+          "label": "LP withdraw",
+          "details": "1,000 mUSDC from vault",
+          "hash": "0x0a0b1e8fef6d72a8b5beabe17e870ed8d264c6e2101fc7d318198b40185d5325",
+          "block": 63564414,
+          "status": "success",
+          "result": "remaining LP value 119,003.21 mUSDC"
+        },
+        {
+          "label": "Stake $MRD",
+          "details": "1,000 MRD-test → backstop",
+          "hash": "0xfff57777a877881141a357b840a92e66160642db6bc765d90fe9fc964368abcb",
+          "block": 63564441,
+          "status": "success",
+          "result": "first-loss capital, earns protocol fee share"
+        }
+      ],
+      "fxSource": "ECB via Frankfurter (2026-11-25)",
+      "finishedAt": "2026-11-25T19:26:09.051Z"
+    }
+  ]
+}

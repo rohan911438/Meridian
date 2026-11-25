@@ -8,8 +8,12 @@
     "test:ci": "FOUNDRY_PROFILE=ci forge test -vv",
     "coverage": "forge coverage --report summary --no-match-coverage \"(script|test)/\"",
     "fmt": "forge fmt",
-    "deploy:sepolia": "forge script script/Deploy.s.sol --rpc-url base_sepolia --broadcast --verify -vvv",
-    "deploy:sepolia:noverify": "forge script script/Deploy.s.sol --rpc-url base_sepolia --broadcast -vvv",
-    "demo:sepolia": "forge script script/Demo.s.sol --rpc-url base_sepolia --broadcast -vvv"
+    "deploy:sepolia": "forge script script/Deploy.s.sol --rpc-url base_sepolia --broadcast --slow --verify -vvv",
+    "deploy:sepolia:noverify": "forge script script/Deploy.s.sol --rpc-url base_sepolia --broadcast --slow -vvv",
+    "demo:sepolia": "node ops/demo.mjs",
+    "docs:txns": "node ops/gen-docs.mjs"
+  },
+  "devDependencies": {
+    "viem": "^2.21.54"
   }
 }

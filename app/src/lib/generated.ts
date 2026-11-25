@@ -122,6 +122,30 @@ export const DEMO_RUN = {
       "block": 63564441,
       "status": "success",
       "result": "first-loss capital, earns protocol fee share"
+    },
+    {
+      "label": "Stale price rejected",
+      "details": "100 mUSDC → mBRL with BRL price 61 min old (limit 60 min)",
+      "hash": "0xd0985c7c58f9bfecb464c67b6b1b137ce00432aa3d4cac8c71ae86c207ece9c3",
+      "block": 63580787,
+      "status": "reverted (expected)",
+      "result": "StalePrice(0x152edda39D54bcf71C380e184d33BB0CbcAa1b4A, 3660, 3600)"
+    },
+    {
+      "label": "Keeper refreshes BRL",
+      "details": "BRL $0.16945 (ECB via Frankfurter (2026-11-25)) pushed by keeper 0x8567C5…",
+      "hash": "0x85795b5a099b05b3be90e186a2207ec4e12d8e4806676c31e12a726bb473e6de",
+      "block": 63580809,
+      "status": "success",
+      "result": "price fresh"
+    },
+    {
+      "label": "Same swap fills after refresh",
+      "details": "100 mUSDC → mBRL",
+      "hash": "0x3456d4946db92435dde607f7d15c1455b807679dcaaf5cde8e8cb47a0e1175d8",
+      "block": 63580823,
+      "status": "success",
+      "result": "received 588.8317 mBRL at 22 bps"
     }
   ],
   "fxSource": "ECB via Frankfurter (2026-11-25)",

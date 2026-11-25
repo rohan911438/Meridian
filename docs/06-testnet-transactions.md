@@ -42,6 +42,9 @@ Each row is a real transaction from the [demo script](./03-product.md#demo-scrip
 | 10 | Market reopens | MXN reference market → open | [0x39b15222…c99fc0](https://sepolia.basescan.org/tx/0x39b15222e95ec3389435baff04b0138cb4c688ca0bbf5d2a856c49f362c99fc0) | ✅ success | — |
 | 11 | LP withdraw | 1,000 mUSDC from vault | [0x0a0b1e8f…5d5325](https://sepolia.basescan.org/tx/0x0a0b1e8fef6d72a8b5beabe17e870ed8d264c6e2101fc7d318198b40185d5325) | ✅ success | remaining LP value 119,003.21 mUSDC |
 | 12 | Stake $MRD | 1,000 MRD-test → backstop | [0xfff57777…68abcb](https://sepolia.basescan.org/tx/0xfff57777a877881141a357b840a92e66160642db6bc765d90fe9fc964368abcb) | ✅ success | first-loss capital, earns protocol fee share |
+| 13 | Stale price rejected | 100 mUSDC → mBRL with BRL price 61 min old (limit 60 min) | [0xd0985c7c…ece9c3](https://sepolia.basescan.org/tx/0xd0985c7c58f9bfecb464c67b6b1b137ce00432aa3d4cac8c71ae86c207ece9c3) | 🛑 reverted (expected) | StalePrice(0x152edda39D54bcf71C380e184d33BB0CbcAa1b4A, 3660, 3600) |
+| 14 | Keeper refreshes BRL | BRL $0.16945 (ECB via Frankfurter (2026-11-25)) pushed by keeper 0x8567C5… | [0x85795b5a…73e6de](https://sepolia.basescan.org/tx/0x85795b5a099b05b3be90e186a2207ec4e12d8e4806676c31e12a726bb473e6de) | ✅ success | price fresh |
+| 15 | Same swap fills after refresh | 100 mUSDC → mBRL | [0x3456d494…1175d8](https://sepolia.basescan.org/tx/0x3456d4946db92435dde607f7d15c1455b807679dcaaf5cde8e8cb47a0e1175d8) | ✅ success | received 588.8317 mBRL at 22 bps |
 
 ## What to look for
 

@@ -8,7 +8,7 @@
 | 03 | Risk config | ✅ | Per-asset params with hard bounds, guardian pause, Ownable2Step, defaults in script/RiskDefaults.sol. 11 tests |
 | 04 | Pool swaps | ✅ | Oracle mid ± 5-part spread (base, closed, confidence, stale, skew), clamp, size/exposure/inventory checks, protocol fee split, SpreadBreakdown for UI. 20 tests incl. hand-calc + fuzz |
 | 05 | Pool vault | ✅ | Fresh-NAV gating, USDC-floor instant liquidity, request/claim/cancel withdrawal queue, pause blocks deposits not withdrawals, inflation-attack test. 13 tests |
-| 06 | Backstop + MRD | ⏳ | |
+| 06 | Backstop + MRD | ✅ | Share-based staking (pro-rata slashing, no loops), multi-token fee accumulators, cooldown unstake (still slashable), capped coverLoss. MRD-test = TestStable(18dp). Fuzz found + fixed 1-wei rounding underflow. 11 tests |
 | 07 | Contract tests | ⏳ | |
 | 08 | Deploy + demo txns | ⏳ | |
 | 09 | Front-end scaffold | ⏳ | |

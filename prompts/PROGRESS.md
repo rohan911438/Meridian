@@ -1,4 +1,4 @@
-| 09 | Front-end scaffold | ✅ | Next.js 15 + Tailwind tokens, wagmi/viem, Coinbase Smart Wallet (passkeys) + injected, EIP-5792 batched calls with optional paymaster + sequential fallback, typed bindings generated from Foundry, faucet, live block chip. Chose wagmi directly over OnchainKit UI for full design control || 14 | Services | ✅ | Keeper (heartbeat 480 s / 10 bps deviation, market hours, 6 tests, GH Actions cron, live ticks on Sepolia). /api/stats event indexer, /api/quote public quoter. Stale-price circuit breaker proven on-chain (StalePrice revert → keeper refresh → fill) || 13 | Markets + Stake | ✅ | Markets: per-asset oracle table with live spread + reasons, spread chart + recent swaps from events, keeper-only demo controls. Stake: stake/cooldown/withdraw/claim, max slash, loss history. Plus /proof page || 12 | Vault dashboard | ✅ | Deposit / withdraw / auto-queue past instant liquidity (previewWithdraw), NAV, share price, fees earned (indexer), inventory donut vs target, oracle risk panel || 11 | Swap / Send | ✅ | Send + swap modes, live quote with per-component spread tooltip, market pills + closed-market notice, slippage, recipient validation, approve+swap in one confirm, success screen + PNG share card || 10 | Landing page | ✅ | r3f globe with currency corridors, live on-chain quote card, indexer stats + FX tape, sourced problem cards, how it works, interactive spread anatomy, bank vs fintech vs Meridian, proof list, final CTA. Reduced-motion fallback |# Build progress
+# Build progress
 
 | # | Prompt | Status | Notes |
 |---|---|---|---|
@@ -11,12 +11,12 @@
 | 06 | Backstop + MRD | ✅ | Share-based staking (pro-rata slashing, no loops), multi-token fee accumulators, cooldown unstake (still slashable), capped coverLoss. MRD-test = TestStable(18dp). Fuzz found + fixed 1-wei rounding underflow. 11 tests |
 | 07 | Contract tests | ✅ | 77 tests: unit, fuzz, 3 invariants (8,192 calls each), demo scenario printing a table. Coverage 95.3% lines (Pool 90.7, Risk 95.3, Backstop 100, Oracle 100, Token 100) |
 | 08 | Deploy + demo txns | ✅ | 29/29 deploy txs, 9 contracts Sourcify exact-match, 12-step demo on-chain (incl. on-chain rejection), docs/06 auto-generated. BaseScan (Etherscan V2) verification pending API key |
-| 09 | Front-end scaffold | ⏳ | |
-| 10 | Landing page | ⏳ | |
-| 11 | Swap / Send | ⏳ | |
-| 12 | Vault dashboard | ⏳ | |
-| 13 | Markets + Stake | ⏳ | |
-| 14 | Services | ⏳ | |
+| 09 | Front-end scaffold | ✅ | Next.js 15 + Tailwind tokens, wagmi/viem, Coinbase Smart Wallet (passkeys) + injected, EIP-5792 batched calls with optional paymaster + sequential fallback, typed bindings generated from Foundry, faucet, live block chip. Chose wagmi directly over OnchainKit UI for full design control |
+| 10 | Landing page | ✅ | r3f globe with currency corridors, live on-chain quote card, indexer stats + FX tape, sourced problem cards, how it works, interactive spread anatomy, bank vs fintech vs Meridian, proof list, final CTA. Reduced-motion fallback |
+| 11 | Swap / Send | ✅ | Send + swap modes, live quote with per-component spread tooltip, market pills + closed-market notice, slippage, recipient validation, approve+swap in one confirm, success screen + PNG share card |
+| 12 | Vault dashboard | ✅ | Deposit / withdraw / auto-queue past instant liquidity (previewWithdraw), NAV, share price, fees earned (indexer), inventory donut vs target, oracle risk panel |
+| 13 | Markets + Stake | ✅ | Markets: per-asset oracle table with live spread + reasons, spread chart + recent swaps from events, keeper-only demo controls. Stake: stake/cooldown/withdraw/claim, max slash, loss history. Plus /proof page |
+| 14 | Services | ✅ | Keeper (heartbeat 480 s / 10 bps deviation, market hours, 6 tests, GH Actions cron, live ticks on Sepolia). /api/stats event indexer, /api/quote public quoter. Stale-price circuit breaker proven on-chain (StalePrice revert → keeper refresh → fill) |
 | 15 | Pitch + polish | ⏳ | |
 
 ## Decisions log

@@ -3,6 +3,7 @@ import { DEMO_RUN, DEPLOYMENT, STOCK_DEMO, STOCK_DEPLOYMENT } from "@/lib/genera
 import { addrUrl, txUrl } from "@/lib/tokens";
 import { shortAddr, shortHash } from "@/lib/format";
 import { Reveal } from "@/components/ui/Reveal";
+import { SplitText } from "@/components/fx/Kinetic";
 
 export const metadata: Metadata = {
   title: "Proof · Meridian",
@@ -99,8 +100,9 @@ export default function ProofPage() {
       <Reveal>
         <div className="label">Proof · Base Sepolia</div>
         <h1 className="mt-4 max-w-3xl text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1] tracking-tightest">
-          Don&apos;t trust the pitch. <br />
-          <em className="font-serif font-normal italic text-gradient">Read the chain.</em>
+          <SplitText text="Don't trust the pitch." />
+          <br />
+          <SplitText text="Read the chain." delay={0.25} wordClassName="font-serif font-normal italic text-shimmer pr-[0.06em]" />
         </h1>
         <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/55">
           Eighteen contracts, all source-verified. Below are recorded runs of both desks: prices pushed, money sent, markets

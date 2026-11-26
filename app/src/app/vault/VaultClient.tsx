@@ -14,6 +14,7 @@ import { InventoryDonut } from "@/components/vault/InventoryDonut";
 import { CurrencyBadge } from "@/components/ui/CurrencyBadge";
 import { ConnectButton } from "@/components/ConnectButton";
 import { TxToast } from "@/components/TxToast";
+import { SplitText } from "@/components/fx/Kinetic";
 
 export function VaultClient() {
   const { address, isConnected } = useAccount();
@@ -77,8 +78,9 @@ export function VaultClient() {
         <div>
           <div className="label">Earn · Meridian vault</div>
           <h1 className="mt-4 text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1] tracking-tightest">
-            Be the bank. <br />
-            <em className="font-serif font-normal italic text-gradient">Keep the spread.</em>
+            <SplitText text="Be the bank." />
+            <br />
+            <SplitText text="Keep the spread." delay={0.25} wordClassName="font-serif font-normal italic text-shimmer pr-[0.06em]" />
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/55">
             Deposit USDC and you own a slice of a multi-currency FX desk. Every swap pays a spread into the vault, which
@@ -137,7 +139,7 @@ export function VaultClient() {
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <div className="glass-strong ring-gradient rounded-[2rem] p-2">
+          <div className="glass-strong ring-gradient beam rounded-[2rem] p-2">
             <div className="flex gap-1 rounded-[1.6rem] bg-black/30 p-1">
               {(["deposit", "withdraw"] as const).map((t) => (
                 <button

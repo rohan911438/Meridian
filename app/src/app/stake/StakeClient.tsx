@@ -13,6 +13,7 @@ import { fmtNum, fmtUsd, shortHash, toUnits } from "@/lib/format";
 import { CurrencyBadge } from "@/components/ui/CurrencyBadge";
 import { ConnectButton } from "@/components/ConnectButton";
 import { TxToast } from "@/components/TxToast";
+import { SplitText } from "@/components/fx/Kinetic";
 
 const LOSS = parseAbiItem("event LossCovered(uint256 amount, address recipient, bytes32 incidentId)");
 
@@ -105,8 +106,9 @@ export function StakeClient() {
         <div>
           <div className="label">Stake · $MRD backstop</div>
           <h1 className="mt-4 text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1] tracking-tightest">
-            Stand behind the desk. <br />
-            <em className="font-serif font-normal italic text-gradient">Share in every spread.</em>
+            <SplitText text="Stand behind the desk." />
+            <br />
+            <SplitText text="Share in every spread." delay={0.25} wordClassName="font-serif font-normal italic text-shimmer pr-[0.06em]" />
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/55">
             Stakers are the first line of defense. If an oracle fails and the vault loses money, staked $MRD covers it,
@@ -154,7 +156,7 @@ export function StakeClient() {
         </div>
 
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <div className="glass-strong ring-gradient rounded-[2rem] p-2">
+          <div className="glass-strong ring-gradient beam rounded-[2rem] p-2">
             <div className="flex gap-1 rounded-[1.6rem] bg-black/30 p-1">
               {(["stake", "unstake"] as const).map((t) => (
                 <button

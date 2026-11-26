@@ -12,6 +12,7 @@ import { useExecute } from "@/lib/useExecute";
 import { ago, fmtNum, shortHash } from "@/lib/format";
 import { CurrencyBadge } from "@/components/ui/CurrencyBadge";
 import { TxToast } from "@/components/TxToast";
+import { SplitText } from "@/components/fx/Kinetic";
 
 const KEEPER_ROLE = keccak256(toHex("KEEPER_ROLE"));
 
@@ -32,8 +33,9 @@ export function MarketsClient() {
     <div className="mx-auto max-w-page px-4 py-12 sm:px-6 lg:py-20">
       <div className="label">Markets · oracle status</div>
       <h1 className="mt-4 max-w-3xl text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1] tracking-tightest">
-        Honest when markets are open. <br />
-        <em className="font-serif font-normal italic text-gradient">More honest when they close.</em>
+        <SplitText text="Honest when markets are open." />
+        <br />
+        <SplitText text="More honest when they close." delay={0.25} wordClassName="font-serif font-normal italic text-shimmer pr-[0.06em]" />
       </h1>
       <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/55">
         Every currency&apos;s price, how fresh it is, and exactly what you&apos;d pay to trade it right now. If a price

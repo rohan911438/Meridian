@@ -2,9 +2,11 @@
 
 # Meridian
 
-### Every currency on Base, *one tap apart.*
+### Markets close. *Meridian doesn't.*
 
-**The user-owned FX desk of Base.** Swap dollars into pesos, euros and reais at real oracle rates. The spread goes to the people who supply the liquidity, not to a bank.
+**The user-owned market maker for real-world assets on Base.** Buy tokenized Tesla on a Sunday or send dollars home as pesos, at real oracle prices, with a spread that tells you exactly how long the market has been dark. The spread goes to the people who supply the liquidity, not to a bank.
+
+🏆 Built for **Base Builder Quest: Stocks Maxxing Season** · Track: **Programmable Stock Markets** · [Why it fits](./docs/09-stock-desk.md)
 
 **[▶ Open the live app](https://meridian-iota-peach.vercel.app)** · [Proof on-chain](#proof-on-chain) · [Docs](./docs/README.md) · [Architecture](./docs/04-architecture.md) · [Every transaction](./docs/06-testnet-transactions.md)
 
@@ -13,6 +15,34 @@
 </div>
 
 ---
+
+## The Stock Desk: tokenized stocks that never close
+
+Coinbase's tokenized stocks trade on Base 24/7, but their prices stop moving when New York closes, which is **80% of the week**. Today a protocol either refuses to trade them off-hours or trades Friday's price as if it were live and lets LPs eat the gap.
+
+Meridian prices the dark hours:
+
+- **The NYSE calendar is in the contract.** `EquitySessionOracle` turns `block.timestamp` into New York time, with daylight saving, holidays and early closes. Regular, pre-market, after-hours, overnight or closed is decided by code, not by a keeper.
+- **Gap risk grows like uncertainty does:** `8 bps × √hours since the close`, capped at 150. A Tuesday-night trade pays 8 bps; Monday's pre-market after a weekend pays 64.
+- **Frozen feeds never settle.** During a split or dividend, a freeze makes every swap revert until the feed resumes. Earnings windows add extra confidence. Both levers can only make trading safer.
+- **Real prices:** the keeper mirrors Chainlink's NAV feeds for Coinbase tokenized stocks on Base mainnet.
+- **LP-owned:** a separate ERC-4626 vault earns the off-hours premium, so FX LPs never carry equity risk.
+
+Recorded on **Thanksgiving Day 2026**, with the NYSE closed and the contract knowing it:
+
+| What happened | Result | Tx |
+|---|---|---|
+| Buy $500 of mTSLA on a market holiday | 1.30256 mTSLA at **53 bps** (incl. **26 bps gap risk**) | [0x14cd…069f](https://sepolia.basescan.org/tx/0x14cd680eb789789a4ec1217dd47471bcfc6f11c92d10cf2fa5a13fec875e069f) |
+| Buy $2,000 off-hours (cap $1,000) | 🛑 `TradeTooLarge` | [0xbf18…537a](https://sepolia.basescan.org/tx/0xbf18a490b647d6ec4976f22ef16004824e35825a845d51bbdc5d5ba7a757537a) |
+| Buy mNVDA inside an earnings window | **172 bps** (+120 event confidence) | [0xc48e…396b](https://sepolia.basescan.org/tx/0xc48ee2f233cef28342b9330e9e46b05c0309803246884e33d3bd2d9333da396b) |
+| Swap into mAAPL during a corporate-action freeze | 🛑 `ConfidenceTooWide(10000, 300)` | [0x6507…2445](https://sepolia.basescan.org/tx/0x650767b258caf0bb4eeec7ca546660e1cfd2801139f918e38de691f458972445) |
+| Same swap after unfreeze | fills at **52 bps** | [0x04c3…a6b9](https://sepolia.basescan.org/tx/0x04c320cdf5f989c8039f76270aa0bcf94d74efdb34ac2b9f783c3772eb7da6b9) |
+
+Full design, math and tests: [docs/09-stock-desk.md](./docs/09-stock-desk.md).
+
+---
+
+# The FX desk
 
 ## Why this exists
 
@@ -48,14 +78,15 @@ Solana proved that oracle-priced markets beat thin AMM pools. Hyperliquid proved
 
 1. Open the app and **Sign in with a passkey** (Coinbase Smart Wallet, no seed phrase).
 2. Tap **Get test funds**. One confirmation drips mUSDC, mEURC, mMXN, mBRL and MRD-test.
-3. Go to **Send**, keep `$200 → MXN` and press send. Approve and swap land in one confirmation.
-4. Open the BaseScan link on the success screen, then download your share card.
+3. Go to **Stocks**, pick TSLA and buy $500. Watch the spread break down into base, closed premium and gap risk.
+4. Go to **Send**, keep `$200 → MXN` and press send. Approve and swap land in one confirmation.
+5. Open the BaseScan link on the success screen, then download your share card.
 
-> Gas is sponsored when a paymaster URL is configured (`NEXT_PUBLIC_PAYMASTER_URL`). Without one, a little Base Sepolia ETH is needed.
+> Gas is sponsored for Smart Wallet users through a server-side Coinbase paymaster proxy (`/api/paymaster`). The Stock Desk is not available to US visitors.
 
 ## Proof on-chain
 
-Nine contracts on **Base Sepolia (84532)**, all source-verified (Sourcify exact match).
+Eighteen contracts on **Base Sepolia (84532)**, all source-verified (Sourcify exact match).
 
 | Contract | Address |
 |---|---|
@@ -64,6 +95,9 @@ Nine contracts on **Base Sepolia (84532)**, all source-verified (Sourcify exact 
 | RiskConfig | [`0x7c51…73E2`](https://sepolia.basescan.org/address/0x7c5155C2E709112e007B6b046cC5875978b273E2) |
 | Backstop | [`0xc1a5…1595`](https://sepolia.basescan.org/address/0xc1a51cD9785951C8402aeED4f11749D808c81595) |
 | MRD-test · mUSDC · mEURC · mMXN · mBRL | see [docs/06](./docs/06-testnet-transactions.md) |
+| **Stock Desk:** EquitySessionOracle | [`0x317a…3540`](https://sepolia.basescan.org/address/0x317ac79eBf725c4059c2425503F6208b52863540) |
+| **Stock Desk:** StockPool (MeridianPool, separate vault) | [`0x9325…68a6`](https://sepolia.basescan.org/address/0x93252Bd29A18E7D502C70459d3496dCCC7D968a6) |
+| **Stock Desk:** StockRiskConfig · mAAPL · mNVDA · mTSLA · mGOOGL · mMSFT · mAMZN | see [docs/06](./docs/06-testnet-transactions.md#stock-desk-tokenized-stocks) |
 
 Key moments, as real transactions:
 
@@ -82,6 +116,9 @@ flowchart LR
   U[Sender / Smart Wallet] -->|swap| P[MeridianPool]
   LP[Liquidity providers] -->|deposit USDC| P
   K[Keeper] -->|setPrices · market hours| O[Oracle adapter]
+  O --> EQ[EquitySessionOracle: NYSE calendar + gap risk]
+  EQ --> SP[Stock Desk pool]
+  SP -->|15% of spread| B
   O -->|price · confidence · age| P
   R[RiskConfig] -->|spreads · caps · pause| P
   P -->|15% of spread| B[$MRD Backstop]

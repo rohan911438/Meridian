@@ -1,6 +1,6 @@
 # Meridian docs
 
-> **Meridian: the user-owned FX desk of Base.**
+> **Meridian: markets close, Meridian doesn't.** The user-owned market maker for real-world assets on Base: FX and tokenized stocks.
 > Swap between currency stablecoins and tokenized assets at oracle-backed prices. The spread goes to the people who supply the liquidity.
 
 *"Meridian" is a working name.*
@@ -15,6 +15,7 @@
 | 06 | [Testnet transactions](./06-testnet-transactions.md) | Live Base Sepolia deployments and demo transactions, with BaseScan links |
 | 07 | [Research & sources](./07-research.md) | Every data point used, with links |
 | 08 | [Pitch](./08-pitch.md) | 10-slide deck content and a shot-by-shot demo video script |
+| 09 | [Stock Desk](./09-stock-desk.md) | Tokenized stocks 24/7: on-chain NYSE calendar, √t gap-risk pricing, proof, Stocks Maxxing entry |
 
 ## The pitch in 30 seconds
 

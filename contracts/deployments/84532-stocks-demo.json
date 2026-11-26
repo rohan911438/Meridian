@@ -1,0 +1,78 @@
+{
+  "startedAt": "2026-11-26T07:37:55.290Z",
+  "steps": [
+    {
+      "label": "Stock bought while NYSE is closed",
+      "details": "500 mUSDC → mTSLA, session closed, gap risk 26 bps (8 × √hours since close)",
+      "hash": "0x14cd680eb789789a4ec1217dd47471bcfc6f11c92d10cf2fa5a13fec875e069f",
+      "block": 63784084,
+      "status": "success",
+      "result": "received 1.30256 mTSLA at 53 bps = base 8 + closed 15 + confidence 27 + skew 3"
+    },
+    {
+      "label": "Off-hours size cap enforced",
+      "details": "2,000 mUSDC → mTSLA while closed (closed-market cap $1,000)",
+      "hash": "0xbf18a490b647d6ec4976f22ef16004824e35825a845d51bbdc5d5ba7a757537a",
+      "block": 63784096,
+      "status": "reverted (expected)",
+      "result": "TradeTooLarge(2000000000000000000000, 1000000000000000000000)"
+    },
+    {
+      "label": "Earnings window opened",
+      "details": "Keeper adds +120 bps confidence to mNVDA for 1 hour (demo of an earnings release)",
+      "hash": "0x83993930619d3bf522c70023666db16a46da44269c39b465763f42655568d006",
+      "block": 63784112,
+      "status": "success",
+      "result": "event window active"
+    },
+    {
+      "label": "Earnings premium priced in",
+      "details": "300 mUSDC → mNVDA inside the earnings window",
+      "hash": "0xc48ee2f233cef28342b9330e9e46b05c0309803246884e33d3bd2d9333da396b",
+      "block": 63784127,
+      "status": "success",
+      "result": "received 1.94575 mNVDA at 172 bps = base 8 + closed 15 + confidence 147 + skew 2"
+    },
+    {
+      "label": "Corporate action freeze",
+      "details": "Keeper freezes mAAPL (simulated stock split: Coinbase pauses the feed)",
+      "hash": "0xa1d845732c1dca51f7f571c4a5459af6c18088173da89d32035900a95c294075",
+      "block": 63784140,
+      "status": "success",
+      "result": "mAAPL frozen"
+    },
+    {
+      "label": "Frozen feed never settles",
+      "details": "200 mUSDC → mAAPL while frozen",
+      "hash": "0x650767b258caf0bb4eeec7ca546660e1cfd2801139f918e38de691f458972445",
+      "block": 63784150,
+      "status": "reverted (expected)",
+      "result": "ConfidenceTooWide(0x215293f840e561e3b8922dE7053C651b933054BD, 10000, 300)"
+    },
+    {
+      "label": "Corporate action applied",
+      "details": "Keeper unfreezes mAAPL once the feed resumes",
+      "hash": "0xade117c80ada354eab76b76e7321fe0b8ed84614eece03039629767fcf38d34b",
+      "block": 63784165,
+      "status": "success",
+      "result": "mAAPL tradable"
+    },
+    {
+      "label": "Same swap fills after unfreeze",
+      "details": "200 mUSDC → mAAPL",
+      "hash": "0x04c320cdf5f989c8039f76270aa0bcf94d74efdb34ac2b9f783c3772eb7da6b9",
+      "block": 63784181,
+      "status": "success",
+      "result": "received 0.56032 mAAPL at 52 bps"
+    },
+    {
+      "label": "Two-way: stock sold back to USDC",
+      "details": "1.30256 mTSLA → mUSDC off-hours",
+      "hash": "0xa4c2cffb9acd1fba02a123633614708da61f4d02107ec2f481589f766295d5e0",
+      "block": 63784212,
+      "status": "success",
+      "result": "received 494.8632 mUSDC at 50 bps"
+    }
+  ],
+  "session": "closed"
+}

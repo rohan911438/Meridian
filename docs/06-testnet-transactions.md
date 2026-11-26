@@ -46,11 +46,44 @@ Each row is a real transaction from the [demo script](./03-product.md#demo-scrip
 | 14 | Keeper refreshes BRL | BRL $0.16945 (ECB via Frankfurter (2026-11-25)) pushed by keeper 0x8567C5… | [0x85795b5a…73e6de](https://sepolia.basescan.org/tx/0x85795b5a099b05b3be90e186a2207ec4e12d8e4806676c31e12a726bb473e6de) | ✅ success | price fresh |
 | 15 | Same swap fills after refresh | 100 mUSDC → mBRL | [0x3456d494…1175d8](https://sepolia.basescan.org/tx/0x3456d4946db92435dde607f7d15c1455b807679dcaaf5cde8e8cb47a0e1175d8) | ✅ success | received 588.8317 mBRL at 22 bps |
 
+## Stock Desk (tokenized stocks)
+
+Deployed on top of the FX desk: same oracle, same USDC and the same `$MRD` backstop, but a separate vault, so FX LPs never carry equity risk.
+
+| Contract | Role | Address | Source |
+|---|---|---|---|
+| EquitySessionOracle | On-chain NYSE calendar (DST, holidays, early closes) + gap-risk confidence | [`0x317ac79eBf725c4059c2425503F6208b52863540`](https://sepolia.basescan.org/address/0x317ac79eBf725c4059c2425503F6208b52863540) | [✅ verified](https://repo.sourcify.dev/84532/0x317ac79eBf725c4059c2425503F6208b52863540) |
+| StockPool | Stock Desk: the same MeridianPool contract, as a separate ERC-4626 vault | [`0x93252Bd29A18E7D502C70459d3496dCCC7D968a6`](https://sepolia.basescan.org/address/0x93252Bd29A18E7D502C70459d3496dCCC7D968a6) | [✅ verified](https://repo.sourcify.dev/84532/0x93252Bd29A18E7D502C70459d3496dCCC7D968a6) |
+| StockRiskConfig | Stock risk parameters (wider confidence limit, $1k off-hours cap) | [`0x113E2b1bFdBdbb46d091D1B81B9dD0081fCD6263`](https://sepolia.basescan.org/address/0x113E2b1bFdBdbb46d091D1B81B9dD0081fCD6263) | [✅ verified](https://repo.sourcify.dev/84532/0x113E2b1bFdBdbb46d091D1B81B9dD0081fCD6263) |
+| mAAPL | Testnet mirror of Coinbase AAPLc (8 dp, no faucet) | [`0x215293f840e561e3b8922dE7053C651b933054BD`](https://sepolia.basescan.org/address/0x215293f840e561e3b8922dE7053C651b933054BD) | [✅ verified](https://repo.sourcify.dev/84532/0x215293f840e561e3b8922dE7053C651b933054BD) |
+| mNVDA | Testnet mirror of Coinbase NVDAc (8 dp, no faucet) | [`0xC184ae18Ff256BC87819bf03d984f338e04846b5`](https://sepolia.basescan.org/address/0xC184ae18Ff256BC87819bf03d984f338e04846b5) | [✅ verified](https://repo.sourcify.dev/84532/0xC184ae18Ff256BC87819bf03d984f338e04846b5) |
+| mTSLA | Testnet mirror of Coinbase TSLAc (8 dp, no faucet) | [`0xe0a8450c7ed49b33fB978b066C04C47433EB2071`](https://sepolia.basescan.org/address/0xe0a8450c7ed49b33fB978b066C04C47433EB2071) | [✅ verified](https://repo.sourcify.dev/84532/0xe0a8450c7ed49b33fB978b066C04C47433EB2071) |
+| mGOOGL | Testnet mirror of Coinbase GOOGLc (8 dp, no faucet) | [`0xF3d91dAceA72FF51bc8d8DDe5799bb89Ba2f4938`](https://sepolia.basescan.org/address/0xF3d91dAceA72FF51bc8d8DDe5799bb89Ba2f4938) | [✅ verified](https://repo.sourcify.dev/84532/0xF3d91dAceA72FF51bc8d8DDe5799bb89Ba2f4938) |
+| mMSFT | Testnet mirror of Coinbase MSFTc (8 dp, no faucet) | [`0x123ad10610a328d604C2B51F9ba493FC242a1CA8`](https://sepolia.basescan.org/address/0x123ad10610a328d604C2B51F9ba493FC242a1CA8) | [✅ verified](https://repo.sourcify.dev/84532/0x123ad10610a328d604C2B51F9ba493FC242a1CA8) |
+| mAMZN | Testnet mirror of Coinbase AMZNc (8 dp, no faucet) | [`0x5965922cc60a3442cDA6D451622F4D2c0EDb41C2`](https://sepolia.basescan.org/address/0x5965922cc60a3442cDA6D451622F4D2c0EDb41C2) | [✅ verified](https://repo.sourcify.dev/84532/0x5965922cc60a3442cDA6D451622F4D2c0EDb41C2) |
+
+### Stock Desk demo transactions
+
+Sent by `contracts/ops/stocks-demo.mjs` on 2026-11-26 (Thanksgiving Day). The NYSE was closed and the contract knew it from its own calendar (session: **closed**).
+
+| # | Action | Details | Tx | Status | Result |
+|---|---|---|---|---|---|
+| 1 | Stock bought while NYSE is closed | 500 mUSDC → mTSLA, session closed, gap risk 26 bps (8 × √hours since close) | [0x14cd680e…5e069f](https://sepolia.basescan.org/tx/0x14cd680eb789789a4ec1217dd47471bcfc6f11c92d10cf2fa5a13fec875e069f) | ✅ success | received 1.30256 mTSLA at 53 bps = base 8 + closed 15 + confidence 27 + skew 3 |
+| 2 | Off-hours size cap enforced | 2,000 mUSDC → mTSLA while closed (closed-market cap $1,000) | [0xbf18a490…57537a](https://sepolia.basescan.org/tx/0xbf18a490b647d6ec4976f22ef16004824e35825a845d51bbdc5d5ba7a757537a) | 🛑 reverted (expected) | TradeTooLarge(2000000000000000000000, 1000000000000000000000) |
+| 3 | Earnings window opened | Keeper adds +120 bps confidence to mNVDA for 1 hour (demo of an earnings release) | [0x83993930…68d006](https://sepolia.basescan.org/tx/0x83993930619d3bf522c70023666db16a46da44269c39b465763f42655568d006) | ✅ success | event window active |
+| 4 | Earnings premium priced in | 300 mUSDC → mNVDA inside the earnings window | [0xc48ee2f2…da396b](https://sepolia.basescan.org/tx/0xc48ee2f233cef28342b9330e9e46b05c0309803246884e33d3bd2d9333da396b) | ✅ success | received 1.94575 mNVDA at 172 bps = base 8 + closed 15 + confidence 147 + skew 2 |
+| 5 | Corporate action freeze | Keeper freezes mAAPL (simulated stock split: Coinbase pauses the feed) | [0xa1d84573…294075](https://sepolia.basescan.org/tx/0xa1d845732c1dca51f7f571c4a5459af6c18088173da89d32035900a95c294075) | ✅ success | mAAPL frozen |
+| 6 | Frozen feed never settles | 200 mUSDC → mAAPL while frozen | [0x650767b2…972445](https://sepolia.basescan.org/tx/0x650767b258caf0bb4eeec7ca546660e1cfd2801139f918e38de691f458972445) | 🛑 reverted (expected) | ConfidenceTooWide(0x215293f840e561e3b8922dE7053C651b933054BD, 10000, 300) |
+| 7 | Corporate action applied | Keeper unfreezes mAAPL once the feed resumes | [0xade117c8…38d34b](https://sepolia.basescan.org/tx/0xade117c80ada354eab76b76e7321fe0b8ed84614eece03039629767fcf38d34b) | ✅ success | mAAPL tradable |
+| 8 | Same swap fills after unfreeze | 200 mUSDC → mAAPL | [0x04c320cd…7da6b9](https://sepolia.basescan.org/tx/0x04c320cdf5f989c8039f76270aa0bcf94d74efdb34ac2b9f783c3772eb7da6b9) | ✅ success | received 0.56032 mAAPL at 52 bps |
+| 9 | Two-way: stock sold back to USDC | 1.30256 mTSLA → mUSDC off-hours | [0xa4c2cffb…95d5e0](https://sepolia.basescan.org/tx/0xa4c2cffb9acd1fba02a123633614708da61f4d02107ec2f481589f766295d5e0) | ✅ success | received 494.8632 mUSDC at 50 bps |
+
 ## What to look for
 
 1. **Honest spreads:** compare the two "Send $200 → Mexico" rows. The second runs with the MXN market closed, and the closed-market premium shows up on-chain in the `Swap` event's `spreadBps`.
 2. **On-chain quote checks:** the 🛑 row is a real failed transaction. With oracle confidence at 2% (limit 1%) the pool refuses to fill, so no quote can settle outside oracle bounds.
-3. **Real yield:** swap fees stay in the pool (raising LP NAV) and the protocol share flows to the `Backstop` for `$MRD` stakers.
+3. **Session-aware stocks:** in the Stock Desk table, the holiday buy pays a closed premium plus gap risk (8 bps × √hours since the close). The oversized off-hours buy and the frozen-stock swap revert, and the earnings window shows up as extra confidence.
+4. **Real yield:** swap fees stay in the pool (raising LP NAV) and the protocol share flows to the `Backstop` for `$MRD` stakers.
 
 ## Verify it yourself
 
@@ -64,5 +97,7 @@ Each row is a real transaction from the [demo script](./03-product.md#demo-scrip
 cd contracts
 forge script script/Deploy.s.sol --rpc-url base_sepolia --broadcast --slow   # deploy
 node ops/demo.mjs                                                             # demo transactions
+forge script script/DeployStocks.s.sol --rpc-url base_sepolia --broadcast --slow  # stock desk
+node ops/stocks-demo.mjs                                                      # stock desk demo
 node ops/gen-docs.mjs                                                         # regenerate this file
 ```

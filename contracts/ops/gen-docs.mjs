@@ -11,6 +11,46 @@ const demo = fs.existsSync(demoPath) ? JSON.parse(fs.readFileSync(demoPath, "utf
 const extraPath = path.join(ROOT, "deployments", "84532-extra.json");
 const extra = fs.existsSync(extraPath) ? JSON.parse(fs.readFileSync(extraPath, "utf8")) : { steps: [] };
 
+const stocksPath = path.join(ROOT, "deployments", "84532-stocks.json");
+const stocks = fs.existsSync(stocksPath) ? JSON.parse(fs.readFileSync(stocksPath, "utf8")) : null;
+const stockDemoPath = path.join(ROOT, "deployments", "84532-stocks-demo.json");
+const stockDemo = fs.existsSync(stockDemoPath) ? JSON.parse(fs.readFileSync(stockDemoPath, "utf8")) : { steps: [] };
+const stockContracts = [
+  ["EquitySessionOracle", "On-chain NYSE calendar (DST, holidays, early closes) + gap-risk confidence"],
+  ["StockPool", "Stock Desk: the same MeridianPool contract, as a separate ERC-4626 vault"],
+  ["StockRiskConfig", "Stock risk parameters (wider confidence limit, $1k off-hours cap)"],
+  ...["AAPL", "NVDA", "TSLA", "GOOGL", "MSFT", "AMZN"].map((t) => [`m${t}`, `Testnet mirror of Coinbase ${t}c (8 dp, no faucet)`]),
+];
+
+function stockSection() {
+  if (!stocks) return "";
+  const rows = stockContracts
+    .map(([k, role]) => `| ${k} | ${role} | ${addr(stocks[k])} | [✅ verified](https://repo.sourcify.dev/84532/${stocks[k]}) |`)
+    .join("\n");
+  const demoRows = stockDemo.steps
+    .map((s, i) => `| ${i + 1} | ${s.label} | ${s.details || "—"} | ${tx(s.hash)} | ${s.status.startsWith("success") ? "✅" : "🛑"} ${s.status} | ${s.result || "—"} |`)
+    .join("\n");
+  return [
+    "## Stock Desk (tokenized stocks)",
+    "",
+    "Deployed on top of the FX desk: same oracle, same USDC and the same `$MRD` backstop, but a separate vault, so FX LPs never carry equity risk.",
+    "",
+    "| Contract | Role | Address | Source |",
+    "|---|---|---|---|",
+    rows,
+    "",
+    "### Stock Desk demo transactions",
+    "",
+    `Sent by \`contracts/ops/stocks-demo.mjs\` on ${(stockDemo.startedAt || "").slice(0, 10)} (Thanksgiving Day). The NYSE was closed and the contract knew it from its own calendar (session: **${stockDemo.session}**).`,
+    "",
+    "| # | Action | Details | Tx | Status | Result |",
+    "|---|---|---|---|---|---|",
+    demoRows,
+    "",
+    "",
+  ].join("\n");
+}
+
 const creation = {};
 for (const tx of broadcast.transactions) {
   if (tx.transactionType === "CREATE" && tx.contractAddress) creation[tx.contractAddress.toLowerCase()] = tx.hash;
@@ -62,11 +102,12 @@ Each row is a real transaction from the [demo script](./03-product.md#demo-scrip
 |---|---|---|---|---|---|
 ${steps.map((s, i) => `| ${i + 1} | ${s.label} | ${s.details || "—"} | ${tx(s.hash)} | ${s.status.startsWith("success") ? "✅" : "🛑"} ${s.status} | ${s.result || "—"} |`).join("\n")}
 
-## What to look for
+${stockSection()}## What to look for
 
 1. **Honest spreads:** compare the two "Send $200 → Mexico" rows. The second runs with the MXN market closed, and the closed-market premium shows up on-chain in the \`Swap\` event's \`spreadBps\`.
 2. **On-chain quote checks:** the 🛑 row is a real failed transaction. With oracle confidence at 2% (limit 1%) the pool refuses to fill, so no quote can settle outside oracle bounds.
-3. **Real yield:** swap fees stay in the pool (raising LP NAV) and the protocol share flows to the \`Backstop\` for \`$MRD\` stakers.
+3. **Session-aware stocks:** in the Stock Desk table, the holiday buy pays a closed premium plus gap risk (8 bps × √hours since the close). The oversized off-hours buy and the frozen-stock swap revert, and the earnings window shows up as extra confidence.
+4. **Real yield:** swap fees stay in the pool (raising LP NAV) and the protocol share flows to the \`Backstop\` for \`$MRD\` stakers.
 
 ## Verify it yourself
 
@@ -80,6 +121,8 @@ ${steps.map((s, i) => `| ${i + 1} | ${s.label} | ${s.details || "—"} | ${tx(s.
 cd contracts
 forge script script/Deploy.s.sol --rpc-url base_sepolia --broadcast --slow   # deploy
 node ops/demo.mjs                                                             # demo transactions
+forge script script/DeployStocks.s.sol --rpc-url base_sepolia --broadcast --slow  # stock desk
+node ops/stocks-demo.mjs                                                      # stock desk demo
 node ops/gen-docs.mjs                                                         # regenerate this file
 \`\`\`
 `;

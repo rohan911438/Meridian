@@ -11,6 +11,8 @@ const out = path.resolve(here, "..", "src", "lib", "generated.ts");
 const dep = JSON.parse(fs.readFileSync(path.join(contracts, "deployments", "84532.json"), "utf8"));
 const stocksPath = path.join(contracts, "deployments", "84532-stocks.json");
 const stocks = fs.existsSync(stocksPath) ? JSON.parse(fs.readFileSync(stocksPath, "utf8")) : {};
+const stockDemoPath = path.join(contracts, "deployments", "84532-stocks-demo.json");
+const stockDemo = fs.existsSync(stockDemoPath) ? JSON.parse(fs.readFileSync(stockDemoPath, "utf8")) : null;
 const abi = (file, name) =>
   JSON.parse(fs.readFileSync(path.join(contracts, "out", file, `${name}.json`), "utf8")).abi;
 
@@ -32,6 +34,8 @@ export const backstopAbi = ${JSON.stringify(pick(abi("Backstop.sol", "Backstop")
 export const STOCK_DEPLOYMENT = ${JSON.stringify(stocks, null, 2)} as const;
 export const equityOracleAbi = ${JSON.stringify(pick(abi("EquitySessionOracle.sol", "EquitySessionOracle")))} as const;
 export const tokenAbi = ${JSON.stringify(pick(abi("TestStable.sol", "TestStable")))} as const;
+
+export const STOCK_DEMO = ${JSON.stringify(stockDemo, null, 2)} as const;
 
 export const DEMO_RUN = ${JSON.stringify(lastRun, null, 2)} as const;
 `;

@@ -17,6 +17,7 @@ import { createPublicClient, createWalletClient, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { baseSepolia } from "viem/chains";
 import { fxMarketOpen } from "./market-hours.mjs";
+import { tickStocks } from "./stocks.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(here, "..", "..");
@@ -46,6 +47,9 @@ const RPC = env.BASE_SEPOLIA_RPC_URL || "https://sepolia.base.org";
 
 const deployment = JSON.parse(fs.readFileSync(path.join(REPO, "contracts", "deployments", "84532.json"), "utf8"));
 const ORACLE = deployment.ManualOracleAdapter;
+const stocksFile = path.join(REPO, "contracts", "deployments", "84532-stocks.json");
+const STOCKS = fs.existsSync(stocksFile) ? JSON.parse(fs.readFileSync(stocksFile, "utf8")) : null;
+const MAINNET_RPC = env.BASE_MAINNET_RPC_URL || "https://mainnet.base.org";
 const FEEDS = [
   { code: "EUR", token: deployment.mEURC },
   { code: "MXN", token: deployment.mMXN },
@@ -135,6 +139,27 @@ async function tick() {
     log("prices_pushed", { codes: push.map((p) => p.code), source, hash, status: r.status });
   } else {
     log("tick_done", { pushed: DRY ? `dry:${push.map((p) => p.code).join(",")}` : 0, marketOpen: open });
+  }
+
+  // 3. Stock Desk (tokenized stocks). Failures here never block the FX desk.
+  if (STOCKS) {
+    try {
+      await tickStocks({
+        pub,
+        wallet,
+        oracle: ORACLE,
+        oracleAbi,
+        stocks: STOCKS,
+        now,
+        dry: DRY,
+        log,
+        heartbeatS: HEARTBEAT,
+        deviationBps: DEVIATION_BPS,
+        mainnetRpc: MAINNET_RPC,
+      });
+    } catch (e) {
+      log("stock_tick_error", { reason: String(e.shortMessage || e.message || e) });
+    }
   }
 }
 

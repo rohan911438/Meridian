@@ -51,7 +51,7 @@ library RiskDefaults {
         c.maxConfBps = 300;
         c.targetWeightBps = targetWeightBps;
         c.maxSkewPremiumBps = 60;
-        c.maxAgeOpen = 30 minutes;
+        c.maxAgeOpen = 1 hours; // GitHub cron can lag; the keeper heartbeats every 8 min
         c.staleKneeAge = 10 minutes;
         c.stalePremiumBpsPerHour = 20;
         c.maxExposureUsd = 100_000e18;

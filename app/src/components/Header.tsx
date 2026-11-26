@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useBlockNumber } from "wagmi";
 import { Logo } from "./Logo";
 import { ConnectButton } from "./ConnectButton";
@@ -22,6 +23,7 @@ export function Header() {
   const { data: block } = useBlockNumber({ watch: true, query: { refetchInterval: 4000 } });
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [hover, setHover] = useState<string | null>(null);
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8);
@@ -42,18 +44,34 @@ export function Header() {
           <Logo />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`rounded-full px-3.5 py-1.5 text-sm transition ${
-                path?.startsWith(n.href) ? "bg-white/[0.08] text-white" : "text-white/60 hover:text-white"
-              }`}
-            >
-              {n.label}
-            </Link>
-          ))}
+        <nav
+          className="hidden items-center gap-0.5 rounded-full border border-white/[0.06] bg-white/[0.02] p-1 md:flex"
+          onPointerLeave={() => setHover(null)}
+        >
+          {NAV.map((n) => {
+            const active = path?.startsWith(n.href);
+            return (
+              <Link
+                key={n.href}
+                href={n.href}
+                onPointerEnter={() => setHover(n.href)}
+                className={`relative rounded-full px-3.5 py-1.5 text-sm transition-colors duration-300 ${active ? "text-white" : "text-white/55 hover:text-white"}`}
+              >
+                {hover === n.href && (
+                  <motion.span layoutId="nav-hover" className="absolute inset-0 rounded-full bg-white/[0.06]" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                )}
+                {active && (
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute inset-0 rounded-full bg-white/[0.10] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_0_24px_-6px_rgba(94,234,212,0.5)]"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative">{n.label}</span>
+                {n.href === "/stocks" && <span className="relative ml-1.5 rounded-full bg-teal/15 px-1.5 py-px text-[9px] font-semibold uppercase tracking-wider text-teal">24/7</span>}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -73,15 +91,28 @@ export function Header() {
           </button>
         </div>
       </div>
-      {menu && (
-        <nav className="glass-strong mx-4 mb-3 grid gap-1 rounded-2xl p-2 md:hidden">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-xl px-4 py-3 text-sm hover:bg-white/5">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <AnimatePresence>
+        {menu && (
+          <motion.nav
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.25 }}
+            className="glass-strong mx-4 mb-3 grid gap-1 rounded-2xl p-2 md:hidden"
+          >
+            {NAV.map((n, i) => (
+              <motion.div key={n.href} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
+                <Link href={n.href} className="block rounded-xl px-4 py-3 text-sm hover:bg-white/5">
+                  {n.label}
+                </Link>
+              </motion.div>
+            ))}
+            <div className="p-1 sm:hidden">
+              <FaucetButton mobile />
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -22,9 +22,13 @@
   color-scheme: dark;
 }
 
-html,
-body {
+html {
   background: rgb(var(--bg));
+  color: rgb(var(--text));
+}
+/* body stays transparent so the fixed ambient layer (-z-10) shows through */
+body {
+  background: transparent;
   color: rgb(var(--text));
 }
 
@@ -40,14 +44,19 @@ body {
 }
 
 @layer components {
+  /* Cards glow where the cursor is: --mx/--my are set by <Ambient/>. */
   .glass {
-    background: linear-gradient(180deg, rgb(var(--panel) / 0.06), rgb(var(--panel) / 0.02));
+    background:
+      radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), rgb(var(--teal) / 0.09), transparent 45%),
+      linear-gradient(180deg, rgb(var(--panel) / 0.06), rgb(var(--panel) / 0.02));
     border: 1px solid rgb(var(--line) / 0.08);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
   }
   .glass-strong {
-    background: linear-gradient(180deg, rgb(var(--panel) / 0.09), rgb(var(--panel) / 0.03));
+    background:
+      radial-gradient(520px circle at var(--mx, -999px) var(--my, -999px), rgb(var(--blue) / 0.10), transparent 45%),
+      linear-gradient(180deg, rgb(var(--panel) / 0.09), rgb(var(--panel) / 0.03));
     border: 1px solid rgb(var(--line) / 0.12);
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
@@ -135,3 +144,75 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Ambient layer: aurora fields, cursor spotlight
+------------------------------------------------------------------- */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.aurora-a {
+  width: 46vw; height: 46vw; left: -10vw; top: -14vw;
+  background: radial-gradient(closest-side, rgb(var(--teal) / 0.35), transparent);
+  animation: drift-a 26s ease-in-out infinite alternate;
+}
+.aurora-b {
+  width: 52vw; height: 52vw; right: -16vw; top: 6vh;
+  background: radial-gradient(closest-side, rgb(var(--blue) / 0.30), transparent);
+  animation: drift-b 32s ease-in-out infinite alternate;
+}
+.aurora-c {
+  width: 40vw; height: 40vw; left: 30vw; bottom: -20vw;
+  background: radial-gradient(closest-side, rgb(var(--violet) / 0.28), transparent);
+  animation: drift-c 38s ease-in-out infinite alternate;
+}
+@keyframes drift-a { to { transform: translate3d(18vw, 22vh, 0) scale(1.25); } }
+@keyframes drift-b { to { transform: translate3d(-22vw, 30vh, 0) scale(0.85); } }
+@keyframes drift-c { to { transform: translate3d(-14vw, -40vh, 0) scale(1.2); } }
+
+.cursor-spot {
+  background: radial-gradient(600px circle at var(--cx, -999px) var(--cy, -999px), rgb(var(--teal) / 0.06), transparent 60%);
+}
+
+/* Animated beam that travels around a card's edge */
+@property --beam {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.beam {
+  position: relative;
+}
+.beam::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--beam), transparent 0 70%, rgb(var(--teal)) 80%, rgb(var(--blue)) 88%, rgb(var(--violet)) 94%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beam-spin 5s linear infinite;
+  pointer-events: none;
+}
+@keyframes beam-spin { to { --beam: 360deg; } }
+
+/* Gradient that slowly sweeps across text */
+.text-shimmer {
+  background: linear-gradient(100deg, rgb(var(--teal)), rgb(var(--blue)) 25%, rgb(var(--violet)) 50%, rgb(var(--blue)) 75%, rgb(var(--teal)));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 8s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Hairline that scans across a surface */
+@keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(400%); } }
+.scanline { animation: scan 3.2s cubic-bezier(.6,0,.4,1) infinite; }

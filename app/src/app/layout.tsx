@@ -6,6 +6,7 @@ import { wagmiConfig } from "@/lib/wagmi";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Ambient } from "@/components/fx/Ambient";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -32,9 +33,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className="dark">
       <body className={`${geist.variable} ${geistMono.variable} ${serif.variable} grain min-h-screen font-sans`}>
+        <Ambient />
         <Providers initialState={initialState}>
           <Header />
-          <main>{children}</main>
+          <main className="relative">{children}</main>
           <Footer />
         </Providers>
       </body>

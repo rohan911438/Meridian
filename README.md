@@ -28,6 +28,8 @@ Meridian prices the dark hours:
 - **Real prices:** the keeper mirrors Chainlink's NAV feeds for Coinbase tokenized stocks on Base mainnet.
 - **LP-owned:** a separate ERC-4626 vault earns the off-hours premium, so FX LPs never carry equity risk.
 
+![Stock Desk: NYSE session read on-chain, gap-risk curve and spread breakdown](docs/assets/stocks.jpg)
+
 Recorded on **Thanksgiving Day 2026**, with the NYSE closed and the contract knowing it:
 
 | What happened | Result | Tx |

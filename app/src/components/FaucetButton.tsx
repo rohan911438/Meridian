@@ -15,14 +15,14 @@ const DRIP: { address: `0x${string}`; amount: string; decimals: number }[] = [
   { address: MRD.address, amount: "100", decimals: 18 },
 ];
 
-export function FaucetButton() {
+export function FaucetButton({ mobile = false }: { mobile?: boolean }) {
   const { isConnected } = useAccount();
   const { execute, state, reset } = useExecute();
   if (!isConnected) return null;
   return (
     <>
       <button
-        className="btn-ghost hidden sm:inline-flex"
+        className={mobile ? "btn-ghost w-full" : "btn-ghost hidden sm:inline-flex"}
         disabled={state.status === "pending"}
         onClick={() =>
           execute(

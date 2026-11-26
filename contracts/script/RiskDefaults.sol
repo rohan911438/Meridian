@@ -36,6 +36,29 @@ library RiskDefaults {
         c.targetWeightBps = 1500;
     }
 
+    /// @notice USDC as the cash leg of the Stock Desk (40% target, six stocks at 10% each).
+    function stockDeskUsdc() internal pure returns (RiskConfig.AssetConfig memory c) {
+        c = usdc();
+        c.targetWeightBps = 4000;
+    }
+
+    /// @notice A tokenized US stock. Confidence is set by EquitySessionOracle (gap risk + events), so the limit
+    ///         is wider than FX (3%) while a corporate-action freeze (100%) always rejects.
+    function stock(uint16 targetWeightBps) internal pure returns (RiskConfig.AssetConfig memory c) {
+        c = _base();
+        c.baseSpreadBps = 8;
+        c.closedPremiumBps = 15;
+        c.maxConfBps = 300;
+        c.targetWeightBps = targetWeightBps;
+        c.maxSkewPremiumBps = 60;
+        c.maxAgeOpen = 30 minutes;
+        c.staleKneeAge = 10 minutes;
+        c.stalePremiumBpsPerHour = 20;
+        c.maxExposureUsd = 100_000e18;
+        c.maxTradeUsdOpen = 10_000e18;
+        c.maxTradeUsdClosed = 1_000e18;
+    }
+
     function _base() private pure returns (RiskConfig.AssetConfig memory c) {
         c.enabled = true;
         c.stalePremiumBpsPerHour = 10;

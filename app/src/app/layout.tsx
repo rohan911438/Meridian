@@ -13,12 +13,12 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
-  title: "Meridian · The FX desk of Base",
+  title: "Meridian · Markets close. Meridian doesn't.",
   description:
-    "Swap between the world's currencies at oracle-backed rates. The spread goes to the people who supply the liquidity. Built on Base.",
+    "The user-owned market maker for real-world assets on Base: FX and tokenized stocks, quoted 24/7 at oracle prices with an on-chain NYSE calendar and an honest spread.",
   openGraph: {
-    title: "Meridian · The FX desk of Base",
-    description: "Every currency on Base, one tap apart. Owned by you.",
+    title: "Meridian · Markets close. Meridian doesn't.",
+    description: "FX and tokenized stocks on Base, quoted around the clock. Owned by the people who supply the liquidity.",
     type: "website",
   },
 };

@@ -5,6 +5,7 @@ import { LiveStats } from "@/components/landing/LiveStats";
 import { SpreadAnatomy } from "@/components/landing/SpreadAnatomy";
 import { Comparison } from "@/components/landing/Comparison";
 import { ProofList } from "@/components/landing/ProofList";
+import { StockMoment } from "@/components/landing/StockMoment";
 import { Reveal } from "@/components/ui/Reveal";
 
 export default function Home() {
@@ -12,6 +13,7 @@ export default function Home() {
     <>
       <Hero />
       <LiveStats />
+      <StockMoment />
       <Problem />
       <HowItWorks />
       <section className="mx-auto max-w-page px-4 py-24 sm:px-6">
@@ -51,7 +53,7 @@ export default function Home() {
                 Live onchain, <em className="font-serif italic text-white/60">today.</em>
               </>
             }
-            body="Every claim on this page is a transaction you can open on BaseScan. Nine contracts, all verified, including a swap the pool refused to fill."
+            body="Every claim on this page is a transaction you can open on BaseScan. Eighteen contracts, all verified, including a stock bought on Thanksgiving and every swap the pool refused to fill."
           />
           <Reveal>
             <ProofList />
@@ -73,35 +75,34 @@ function Hero() {
           <Reveal>
             <Link href="/proof" className="chip transition hover:border-white/25">
               <span className="live-dot h-1.5 w-1.5 rounded-full bg-good" />
-              Live on Base Sepolia · 9 verified contracts
+              Live on Base Sepolia · 18 verified contracts
               <span className="text-white/40">→</span>
             </Link>
           </Reveal>
           <Reveal delay={0.08}>
             <h1 className="mt-7 text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[0.95] tracking-tightest">
-              Every currency
+              Markets close.
               <br />
-              on Base,
-              <br />
-              <span className="font-serif font-normal italic text-gradient">one tap apart.</span>
+              <span className="font-serif font-normal italic text-gradient">Meridian doesn&apos;t.</span>
             </h1>
           </Reveal>
           <Reveal delay={0.16}>
             <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-white/60">
-              Meridian is the FX desk of Base, owned by the people who use it. Swap dollars into pesos, euros and reais at
-              real oracle rates. The spread goes to everyone supplying the liquidity, not to a bank.
+              The user-owned market maker for real-world assets on Base. Swap dollars into pesos and euros, or buy tokenized
+              Tesla on a Sunday, at real oracle prices with a spread that tells you exactly how long the market has been dark.
+              The profit goes to the people supplying the liquidity, not to a bank.
             </p>
           </Reveal>
           <Reveal delay={0.24} className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/send" className="btn-primary !px-6 !py-3 text-[15px]">
-              Send money →
+            <Link href="/stocks" className="btn-primary !px-6 !py-3 text-[15px]">
+              Trade stocks 24/7 →
             </Link>
-            <Link href="/vault" className="btn-ghost !px-6 !py-3 text-[15px]">
-              Earn real yield
+            <Link href="/send" className="btn-ghost !px-6 !py-3 text-[15px]">
+              Send money
             </Link>
           </Reveal>
           <Reveal delay={0.32} className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/45">
-            <span>✦ Seconds, not days</span>
+            <span>✦ NYSE calendar on-chain</span>
             <span>✦ Cents, not percent</span>
             <span>✦ No seed phrase. Sign in with a passkey.</span>
           </Reveal>
@@ -225,8 +226,8 @@ function HowItWorks() {
 function Owners() {
   const people = [
     { who: "The sender", line: "Sends $200 home on Friday night and pays cents, not $12.", emoji: "↗" },
+    { who: "The trader", line: "Buys Tesla on a Sunday and sees exactly what the weekend costs, to the basis point.", emoji: "◐" },
     { who: "The saver", line: "Deposits USDC and earns from every swap the world makes.", emoji: "◎" },
-    { who: "The staker", line: "Backs the desk with $MRD and takes a share of every spread.", emoji: "◆" },
     { who: "The builder", line: "Plugs one contract into a wallet, app or payroll tool and gets the best FX on Base.", emoji: "⌘" },
   ];
   return (
@@ -264,7 +265,7 @@ function FinalCta() {
             Money should move like messages do.
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/55">
-            Instantly. Everywhere. Fairly. Try it on testnet in under a minute, with no seed phrase and no gas.
+            Instantly. Everywhere. At any hour. Try it on testnet in under a minute, with no seed phrase and no gas.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Link href="/send" className="btn-primary !px-7 !py-3.5 text-[15px]">

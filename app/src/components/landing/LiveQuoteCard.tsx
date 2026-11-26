@@ -17,7 +17,7 @@ export function LiveQuoteCard() {
       initial={{ opacity: 0, y: 30, rotate: -2 }}
       animate={{ opacity: 1, y: 0, rotate: -2 }}
       transition={{ delay: 0.9, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-      className="glass-strong ring-gradient w-[290px] rounded-3xl p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
+      className="glass-strong ring-gradient beam w-[290px] rounded-3xl p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
     >
       <div className="flex items-center justify-between">
         <span className="label">Live quote · onchain</span>

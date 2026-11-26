@@ -5,6 +5,7 @@ import { useQuote } from "@/lib/useQuote";
 import { fmtCompactUsd, fmtNum } from "@/lib/format";
 import { TOKENS } from "@/lib/tokens";
 import { useStats } from "@/lib/useStats";
+import { CountUp } from "@/components/fx/Kinetic";
 
 export function LiveStats() {
   const { data } = usePool();
@@ -23,7 +24,9 @@ export function LiveStats() {
         {stats.map((s) => (
           <div key={s.label} className="py-8 md:py-10">
             <div className="label">{s.label}</div>
-            <div className="num mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{s.value}</div>
+            <div className="num mt-2 text-3xl font-semibold tracking-tight md:text-4xl">
+              <CountUp value={s.value} />
+            </div>
             <div className="mt-1 text-xs text-white/40">{s.hint}</div>
           </div>
         ))}

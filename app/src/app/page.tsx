@@ -7,6 +7,7 @@ import { Comparison } from "@/components/landing/Comparison";
 import { ProofList } from "@/components/landing/ProofList";
 import { StockMoment } from "@/components/landing/StockMoment";
 import { Reveal } from "@/components/ui/Reveal";
+import { Magnetic, RotatingWord, SplitText } from "@/components/fx/Kinetic";
 
 export default function Home() {
   return (
@@ -79,29 +80,43 @@ function Hero() {
               <span className="text-white/40">→</span>
             </Link>
           </Reveal>
-          <Reveal delay={0.08}>
-            <h1 className="mt-7 text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[0.95] tracking-tightest">
-              Markets close.
-              <br />
-              <span className="font-serif font-normal italic text-gradient">Meridian doesn&apos;t.</span>
-            </h1>
+          <h1 className="mt-7 text-[clamp(2.75rem,7vw,5.5rem)] font-semibold leading-[0.95] tracking-tightest">
+            <SplitText text="Markets close." delay={0.1} stagger={0.09} />
+            <br />
+            <SplitText text="Meridian doesn't." delay={0.35} stagger={0.09} wordClassName="font-serif font-normal italic text-shimmer pr-[0.06em]" />
+          </h1>
+          <Reveal delay={0.6}>
+            <div className="mt-6 flex items-center gap-3 text-xl text-white/80 sm:text-2xl">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-teal" />
+              <span>
+                Buy tokenized Tesla{" "}
+                <RotatingWord
+                  className="font-serif italic text-teal"
+                  words={["on a Sunday.", "on Thanksgiving.", "at 3 a.m.", "mid-earnings.", "right now."]}
+                />
+              </span>
+            </div>
           </Reveal>
-          <Reveal delay={0.16}>
-            <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-white/60">
+          <Reveal delay={0.7}>
+            <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-white/60">
               The user-owned market maker for real-world assets on Base. Swap dollars into pesos and euros, or buy tokenized
               Tesla on a Sunday, at real oracle prices with a spread that tells you exactly how long the market has been dark.
               The profit goes to the people supplying the liquidity, not to a bank.
             </p>
           </Reveal>
-          <Reveal delay={0.24} className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/stocks" className="btn-primary !px-6 !py-3 text-[15px]">
-              Trade stocks 24/7 →
-            </Link>
-            <Link href="/send" className="btn-ghost !px-6 !py-3 text-[15px]">
-              Send money
-            </Link>
+          <Reveal delay={0.8} className="mt-9 flex flex-wrap items-center gap-3">
+            <Magnetic>
+              <Link href="/stocks" className="btn-primary group !px-6 !py-3 text-[15px]">
+                Trade stocks 24/7 <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </Link>
+            </Magnetic>
+            <Magnetic>
+              <Link href="/send" className="btn-ghost !px-6 !py-3 text-[15px]">
+                Send money
+              </Link>
+            </Magnetic>
           </Reveal>
-          <Reveal delay={0.32} className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/45">
+          <Reveal delay={0.9} className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/45">
             <span>✦ NYSE calendar on-chain</span>
             <span>✦ Cents, not percent</span>
             <span>✦ No seed phrase. Sign in with a passkey.</span>
@@ -164,8 +179,8 @@ function Problem() {
       />
       <div className="mt-14 grid gap-4 md:grid-cols-3">
         {cards.map((c, i) => (
-          <Reveal key={c.title} delay={i * 0.08} className="glass group rounded-3xl p-7 transition duration-500 hover:-translate-y-1 hover:border-white/15">
-            <div className="text-gradient font-serif text-6xl leading-none">{c.stat}</div>
+          <Reveal key={c.title} delay={i * 0.08} className="glass group h-full rounded-3xl p-7 transition duration-500 hover:-translate-y-1 hover:border-white/15">
+            <div className="text-shimmer font-serif text-6xl leading-none transition-transform duration-500 group-hover:scale-105 origin-left">{c.stat}</div>
             <div className="mt-6 text-lg font-medium">{c.title}</div>
             <p className="mt-2 text-[15px] leading-relaxed text-white/55">{c.body}</p>
             <a href={c.src[1]} target="_blank" rel="noreferrer" className="mt-5 inline-block text-xs text-white/35 hover:text-white/70">
@@ -243,8 +258,8 @@ function Owners() {
       />
       <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {people.map((p, i) => (
-          <Reveal key={p.who} delay={i * 0.06} className="glass rounded-3xl p-6">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.06] text-teal">{p.emoji}</div>
+          <Reveal key={p.who} delay={i * 0.06} className="glass group h-full rounded-3xl p-6 transition duration-500 hover:-translate-y-1">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.06] text-teal transition duration-500 group-hover:rotate-[20deg] group-hover:scale-110 group-hover:bg-teal/15">{p.emoji}</div>
             <div className="mt-6 font-medium">{p.who}</div>
             <p className="mt-2 text-sm leading-relaxed text-white/55">{p.line}</p>
           </Reveal>
@@ -257,23 +272,27 @@ function Owners() {
 function FinalCta() {
   return (
     <section className="relative mx-auto max-w-page px-4 py-24 sm:px-6">
-      <Reveal className="glass-strong ring-gradient relative overflow-hidden rounded-[2.5rem] px-6 py-20 text-center md:px-16">
+      <Reveal className="glass-strong beam relative overflow-hidden rounded-[2.5rem] px-6 py-20 text-center md:px-16">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgba(94,234,212,0.16),transparent)]" />
         <div className="relative">
           <div className="label">The meridian is where every day begins</div>
           <h2 className="mx-auto mt-6 max-w-3xl font-serif text-[clamp(2.5rem,6vw,4.75rem)] leading-[1.02]">
-            Money should move like messages do.
+            <SplitText text="Money should move like messages do." stagger={0.07} />
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-lg text-white/55">
             Instantly. Everywhere. At any hour. Try it on testnet in under a minute, with no seed phrase and no gas.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link href="/send" className="btn-primary !px-7 !py-3.5 text-[15px]">
-              Send your first $200 →
-            </Link>
-            <Link href="/vault" className="btn-ghost !px-7 !py-3.5 text-[15px]">
-              Become the market maker
-            </Link>
+            <Magnetic>
+              <Link href="/stocks" className="btn-primary !px-7 !py-3.5 text-[15px]">
+                Buy a stock on a Sunday →
+              </Link>
+            </Magnetic>
+            <Magnetic>
+              <Link href="/vault" className="btn-ghost !px-7 !py-3.5 text-[15px]">
+                Become the market maker
+              </Link>
+            </Magnetic>
           </div>
         </div>
       </Reveal>

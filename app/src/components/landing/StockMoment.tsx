@@ -6,6 +6,8 @@ import { useStockDesk } from "@/lib/useStockDesk";
 import { SESSION, closedReason, countdown } from "@/lib/stocks";
 import { fmtUsd } from "@/lib/format";
 import { Reveal } from "@/components/ui/Reveal";
+import { WeekStrip } from "./WeekStrip";
+import { CountUp, SplitText } from "@/components/fx/Kinetic";
 
 /** Landing section: the stock market goes dark ~80% of the week; Meridian keeps quoting, honestly. */
 export function StockMoment() {
@@ -33,7 +35,8 @@ export function StockMoment() {
           <Reveal className="max-w-2xl">
             <div className="label">New · Stock Desk</div>
             <h2 className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.02] tracking-tightest">
-              The stock market closes at 4pm. <em className="font-serif italic text-white/60">Base doesn&apos;t.</em>
+              <SplitText text="The stock market closes at 4pm." />{" "}
+              <SplitText text="Base doesn't." delay={0.35} wordClassName="font-serif font-normal italic text-white/60" />
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-white/55">
               Tokenized stocks made Apple and Tesla tradable on a Saturday. Nobody made them priceable on a Saturday. Meridian
@@ -43,7 +46,7 @@ export function StockMoment() {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <Link href="/stocks" className="glass-strong ring-gradient group block rounded-3xl p-6 transition hover:-translate-y-1">
+            <Link href="/stocks" className="glass-strong beam group block rounded-3xl p-6 transition duration-500 hover:-translate-y-1">
               <div className="flex items-center justify-between">
                 <span className="label">NYSE right now · read from the contract</span>
                 <span className="text-white/35 transition group-hover:translate-x-1 group-hover:text-white">→</span>
@@ -71,10 +74,16 @@ export function StockMoment() {
           </Reveal>
         </div>
 
-        <div className="mt-14 grid gap-4 md:grid-cols-3">
+        <Reveal className="mt-14">
+          <WeekStrip />
+        </Reveal>
+
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
           {stats.map((s, i) => (
             <Reveal key={s.t} delay={i * 0.08} className="glass rounded-3xl p-7">
-              <div className="text-gradient font-serif text-6xl leading-none">{s.big}</div>
+              <div className="text-shimmer font-serif text-6xl leading-none">
+                <CountUp value={s.big} />
+              </div>
               <div className="mt-6 text-lg font-medium">{s.t}</div>
               <p className="mt-2 text-[15px] leading-relaxed text-white/55">{s.b}</p>
             </Reveal>

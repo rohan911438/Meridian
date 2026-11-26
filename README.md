@@ -6,7 +6,7 @@
 
 **The user-owned FX desk of Base.** Swap dollars into pesos, euros and reais at real oracle rates. The spread goes to the people who supply the liquidity, not to a bank.
 
-[Live on Base Sepolia](#proof-on-chain) · [Docs](./docs/README.md) · [Architecture](./docs/04-architecture.md) · [Every transaction](./docs/06-testnet-transactions.md)
+**[▶ Open the live app](https://meridian-iota-peach.vercel.app)** · [Proof on-chain](#proof-on-chain) · [Docs](./docs/README.md) · [Architecture](./docs/04-architecture.md) · [Every transaction](./docs/06-testnet-transactions.md)
 
 ![Meridian landing page](docs/assets/landing.jpg)
 
@@ -126,7 +126,7 @@ cd services/keeper && npm install && npm run dry
 Public quote API:
 
 ```bash
-curl "http://localhost:3000/api/quote?in=USDC&out=MXN&amount=200"
+curl "https://meridian-iota-peach.vercel.app/api/quote?in=USDC&out=MXN&amount=200"
 ```
 
 ## Status

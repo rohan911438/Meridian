@@ -13,6 +13,7 @@ import { fmtNum, fmtUsd, toUnits, ago } from "@/lib/format";
 import { ConnectButton } from "@/components/ConnectButton";
 import { TxToast } from "@/components/TxToast";
 import { Reveal } from "@/components/ui/Reveal";
+import { SplitText } from "@/components/fx/Kinetic";
 
 function useNow() {
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
@@ -33,8 +34,9 @@ export function StocksClient() {
         <div className="min-w-0">
           <div className="label">Stock Desk · tokenized US equities</div>
           <h1 className="mt-4 text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1] tracking-tightest">
-            The stock market closes. <br />
-            <em className="font-serif font-normal italic text-gradient">Meridian doesn&apos;t.</em>
+            <SplitText text="The stock market closes." />
+            <br />
+            <SplitText text="Meridian doesn't." delay={0.25} wordClassName="font-serif font-normal italic text-shimmer pr-[0.06em]" />
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/55">
             Tokenized stocks trade on Base around the clock, but their prices only move when New York is open. Meridian
@@ -240,7 +242,7 @@ function TradePanel({ k, setK, desk, onDone }: { k: StockKey; setK: (k: StockKey
   const inDec = side === "buy" ? 6 : 8;
   const outDec = side === "buy" ? 8 : 6;
   const units = useMemo(() => toUnits(amount, inDec), [amount, inDec]);
-  const { quote, error, isLoading } = useStockQuote(tokenIn, tokenOut, units, outDec);
+  const { quote, error, tooLarge, isLoading } = useStockQuote(tokenIn, tokenOut, units, outDec);
 
   const user = useReadContracts({
     contracts: address
@@ -275,7 +277,7 @@ function TradePanel({ k, setK, desk, onDone }: { k: StockKey; setK: (k: StockKey
   }
 
   return (
-    <div className="glass-strong ring-gradient rounded-[2rem] p-2">
+    <div className="glass-strong ring-gradient beam rounded-[2rem] p-2">
       <div className="rounded-[1.6rem] bg-bg/60 p-5">
         <div className="grid grid-cols-2 gap-1 rounded-full bg-white/[0.04] p-1 text-sm">
           {(["buy", "sell"] as const).map((x) => (
@@ -352,7 +354,7 @@ function TradePanel({ k, setK, desk, onDone }: { k: StockKey; setK: (k: StockKey
           ) : (
             <button
               className="btn-primary w-full justify-center"
-              disabled={!quote || overBal || state.status === "pending"}
+              disabled={!quote || overBal || tooLarge || state.status === "pending"}
               onClick={submit}
             >
               {state.status === "pending"

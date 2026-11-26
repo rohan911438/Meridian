@@ -5,6 +5,7 @@ import { BaseError, ContractFunctionRevertedError } from "viem";
 import { equityOracleAbi, poolAbi } from "./generated";
 import { STOCK_ADDR, STOCK_LIST, type SessionIdx, type StockKey } from "./stocks";
 import { TOKENS } from "./tokens";
+import { useTradeCap, capMessage } from "./useTradeCap";
 import { ERROR_COPY } from "./useExecute";
 
 export type StockState = {
@@ -122,7 +123,7 @@ export function useStockQuote(
   });
   let quote: StockQuote | undefined;
   if (q.data && enabled) {
-    const v = q.data as { amountOut: bigint; usdIn: bigint; feeUsd: bigint; spread: Record<string, bigint> };
+    const v = q.data as { amountOut: bigint; usdIn: bigint; feeUsd: bigint; marketOpenIn: boolean; marketOpenOut: boolean; spread: Record<string, bigint> };
     quote = {
       amountOut: v.amountOut,
       out: Number(v.amountOut) / 10 ** outDecimals,
@@ -147,5 +148,9 @@ export function useStockQuote(
       error = name ? ERROR_COPY[name] ?? name : e.shortMessage;
     } else error = "Quote unavailable";
   }
-  return { quote, error, isLoading: q.isLoading && enabled };
+  const raw = q.data as { usdIn: bigint; marketOpenIn: boolean; marketOpenOut: boolean } | undefined;
+  const cap = useTradeCap(STOCK_ADDR.risk, tokenIn, tokenOut, enabled ? raw?.marketOpenIn : undefined, enabled ? raw?.marketOpenOut : undefined);
+  const tooLarge = !!quote && cap !== undefined && quote.usdIn > cap;
+  if (tooLarge && !error) error = capMessage(cap!, !!(raw?.marketOpenIn && raw?.marketOpenOut));
+  return { quote, error, tooLarge, isLoading: q.isLoading && enabled };
 }

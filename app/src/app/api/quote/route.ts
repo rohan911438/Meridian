@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { BaseError, ContractFunctionRevertedError, parseUnits } from "viem";
-import { equityOracleAbi, poolAbi } from "@/lib/generated";
+import { equityOracleAbi, poolAbi, riskAbi } from "@/lib/generated";
 import { ADDR, TOKENS } from "@/lib/tokens";
 import { STOCKS, STOCK_ADDR, SESSION, type StockKey } from "@/lib/stocks";
 import { resolveToken, rpc } from "@/lib/server/chain";
@@ -65,6 +65,17 @@ export async function GET(req: NextRequest) {
         : Promise.resolve(null),
     ]);
     const s = r.spread;
+    const risk = stockDesk ? STOCK_ADDR.risk : ADDR.risk;
+    const cfgs = (await Promise.all(
+      [a.address, b.address].map((t) => rpc.readContract({ address: risk, abi: riskAbi, functionName: "assetConfig", args: [t] })),
+    )) as { maxTradeUsdOpen: bigint; maxTradeUsdClosed: bigint }[];
+    const caps = [
+      Number(r.marketOpenIn ? cfgs[0].maxTradeUsdOpen : cfgs[0].maxTradeUsdClosed) / 1e18,
+      Number(r.marketOpenOut ? cfgs[1].maxTradeUsdOpen : cfgs[1].maxTradeUsdClosed) / 1e18,
+    ].filter((x) => x > 0);
+    const maxTradeUsd = caps.length ? Math.min(...caps) : null;
+    const usdIn = Number(r.usdIn) / 1e18;
+    const tradable = maxTradeUsd === null || usdIn <= maxTradeUsd;
     return NextResponse.json(
       {
         desk: stockDesk ? "stocks" : "fx",
@@ -75,6 +86,10 @@ export async function GET(req: NextRequest) {
         feeUsd: Number(r.feeUsd) / 1e18,
         spreadBps: { total: Number(s.total), base: Number(s.base), closed: Number(s.closed), confidence: Number(s.confidence), stale: Number(s.stale), skew: Number(s.skew) },
         marketOpen: { in: r.marketOpenIn, out: r.marketOpenOut },
+        usdIn,
+        maxTradeUsd,
+        tradable,
+        ...(tradable ? {} : { reason: "TradeTooLarge" }),
         ...(session
           ? {
               nyse: {

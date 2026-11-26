@@ -5,6 +5,7 @@ import { poolAbi } from "./generated";
 import { ADDR, TOKENS, type TokenKey } from "./tokens";
 import { ERROR_COPY } from "./useExecute";
 import { BaseError, ContractFunctionRevertedError } from "viem";
+import { useTradeCap, capMessage } from "./useTradeCap";
 
 export type QuoteView = {
   amountOut: bigint;
@@ -72,5 +73,9 @@ export function useQuote(from: TokenKey, to: TokenKey, amountIn: bigint) {
     } else error = "Quote unavailable";
   }
 
-  return { quote: view, error, isLoading: q.isLoading && enabled, refetch: q.refetch };
+  const cap = useTradeCap(ADDR.risk, TOKENS[from].address, TOKENS[to].address, view?.marketOpenIn, view?.marketOpenOut);
+  const tooLarge = !!view && cap !== undefined && view.usdIn > cap;
+  if (tooLarge && !error) error = capMessage(cap!, !!(view!.marketOpenIn && view!.marketOpenOut));
+
+  return { quote: view, error, tooLarge, isLoading: q.isLoading && enabled, refetch: q.refetch };
 }

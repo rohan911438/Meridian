@@ -14,6 +14,7 @@ import { SpreadTooltip } from "@/components/send/SpreadTooltip";
 import { useShareCard } from "@/components/send/ShareCard";
 import { ConnectButton } from "@/components/ConnectButton";
 import { TxToast } from "@/components/TxToast";
+import { SplitText } from "@/components/fx/Kinetic";
 
 type Mode = "send" | "swap";
 const SLIPPAGES = [10, 30, 100]; // bps
@@ -33,7 +34,7 @@ export function SendClient() {
   const { execute, state, reset } = useExecute();
 
   const amountIn = useMemo(() => toUnits(amount, TOKENS[from].decimals), [amount, from]);
-  const { quote, error, isLoading } = useQuote(from, to, amountIn);
+  const { quote, error, tooLarge, isLoading } = useQuote(from, to, amountIn);
 
   const balances = useReadContracts({
     contracts: address
@@ -83,8 +84,9 @@ export function SendClient() {
       <div className="lg:pt-6">
         <div className="label">Send & swap</div>
         <h1 className="mt-4 text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1] tracking-tightest">
-          Send money home <br />
-          <em className="font-serif font-normal italic text-gradient">like a text message.</em>
+          <SplitText text="Send money home" />
+          <br />
+          <SplitText text="like a text message." delay={0.25} wordClassName="font-serif font-normal italic text-shimmer pr-[0.06em]" />
         </h1>
         <p className="mt-6 max-w-md text-lg leading-relaxed text-white/55">
           Real exchange rates from oracles, an honest spread you can inspect, and settlement in about a second. No bank
@@ -105,7 +107,7 @@ export function SendClient() {
         </div>
       </div>
 
-      <div className="glass-strong ring-gradient relative rounded-[2rem] p-2 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
+      <div className="glass-strong ring-gradient beam relative rounded-[2rem] p-2 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
         <div className="flex gap-1 rounded-[1.6rem] bg-black/30 p-1">
           {(["send", "swap"] as Mode[]).map((m) => (
             <button
@@ -246,7 +248,7 @@ export function SendClient() {
             ) : (
               <button
                 className="btn-primary w-full !py-4 text-base"
-                disabled={!quote || insufficient || !recipientValid || state.status === "pending"}
+                disabled={!quote || insufficient || tooLarge || !recipientValid || state.status === "pending"}
                 onClick={submit}
               >
                 {state.status === "pending"

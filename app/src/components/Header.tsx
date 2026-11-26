@@ -10,6 +10,7 @@ import { FaucetButton } from "./FaucetButton";
 
 const NAV = [
   { href: "/send", label: "Send" },
+  { href: "/stocks", label: "Stocks" },
   { href: "/vault", label: "Earn" },
   { href: "/markets", label: "Markets" },
   { href: "/stake", label: "Stake" },

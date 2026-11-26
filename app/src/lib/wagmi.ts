@@ -3,7 +3,11 @@ import { baseSepolia } from "wagmi/chains";
 import { coinbaseWallet, injected } from "wagmi/connectors";
 
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://sepolia.base.org";
-export const PAYMASTER_URL = process.env.NEXT_PUBLIC_PAYMASTER_URL || "";
+// Gas sponsorship goes through our own /api/paymaster proxy so the CDP key stays server-side.
+// NEXT_PUBLIC_PAYMASTER_URL can still point straight at a paymaster (e.g. for local testing).
+export const PAYMASTER_URL =
+  process.env.NEXT_PUBLIC_PAYMASTER_URL ||
+  (process.env.NEXT_PUBLIC_SPONSOR_GAS === "1" && typeof window !== "undefined" ? `${window.location.origin}/api/paymaster` : "");
 
 export const wagmiConfig = createConfig({
   chains: [baseSepolia],

@@ -6,6 +6,7 @@ import { ADDR, TOKENS, type TokenKey } from "./tokens";
 import { ERROR_COPY } from "./useExecute";
 import { BaseError, ContractFunctionRevertedError } from "viem";
 import { useTradeCap, capMessage } from "./useTradeCap";
+import { useOracleHeal } from "./useOracleHeal";
 
 export type QuoteView = {
   amountOut: bigint;
@@ -64,18 +65,22 @@ export function useQuote(from: TokenKey, to: TokenKey, amountIn: bigint) {
   }
 
   let error: string | undefined;
+  let errorName: string | undefined;
   if (q.error) {
     const e = q.error as unknown;
     if (e instanceof BaseError) {
       const r = e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null;
-      const name = r?.data?.errorName;
-      error = name ? ERROR_COPY[name] ?? name : e.shortMessage;
+      errorName = r?.data?.errorName;
+      error = errorName ? ERROR_COPY[errorName] ?? errorName : "Couldn't load a quote. Retrying…";
     } else error = "Quote unavailable";
   }
+  // Stale oracle: ask the server keeper to refresh, and show "refreshing" instead of an error meanwhile.
+  const healing = useOracleHeal(enabled ? errorName : undefined, q.refetch);
+  if (healing) error = undefined;
 
   const cap = useTradeCap(ADDR.risk, TOKENS[from].address, TOKENS[to].address, view?.marketOpenIn, view?.marketOpenOut);
   const tooLarge = !!view && cap !== undefined && view.usdIn > cap;
   if (tooLarge && !error) error = capMessage(cap!, !!(view!.marketOpenIn && view!.marketOpenOut));
 
-  return { quote: view, error, tooLarge, isLoading: q.isLoading && enabled, refetch: q.refetch };
+  return { quote: view, error, tooLarge, healing, isLoading: (q.isLoading || healing) && enabled, refetch: q.refetch };
 }

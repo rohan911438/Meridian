@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { ExecState } from "@/lib/useExecute";
 import { txUrl } from "@/lib/tokens";
 import { shortHash } from "@/lib/format";
@@ -10,17 +10,22 @@ export function TxToast({
   state,
   onClose,
   successText,
+  pendingText,
 }: {
   state: ExecState;
   onClose: () => void;
   successText?: string;
+  pendingText?: string;
 }) {
+  // Latest onClose in a ref, so parent re-renders don't restart the auto-dismiss timer.
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     if (state.status === "success" || state.status === "error") {
-      const t = setTimeout(onClose, state.status === "success" ? 9000 : 12000);
+      const t = setTimeout(() => close.current(), state.status === "success" ? 9000 : 12000);
       return () => clearTimeout(t);
     }
-  }, [state, onClose]);
+  }, [state.status]);
 
   return (
     <AnimatePresence>
@@ -41,7 +46,7 @@ export function TxToast({
             />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-medium">
-                {state.status === "pending" && `${state.label}: confirm in your wallet…`}
+                {state.status === "pending" && `${state.label}: ${pendingText ?? "confirm in your wallet…"}`}
                 {state.status === "success" && `${state.label}: done`}
                 {state.status === "error" && `${state.label}: didn't go through`}
               </div>

@@ -26,8 +26,8 @@ export function SplitText({
         <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.12em] align-bottom">
           <motion.span
             className={`inline-block ${wordClassName}`}
-            initial={{ y: "105%", opacity: 0, filter: "blur(8px)" }}
-            whileInView={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+            initial={{ y: "105%", opacity: 0 }}
+            whileInView={{ y: "0%", opacity: 1 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.9, delay: delay + i * stagger, ease: EASE }}
           >
@@ -55,9 +55,9 @@ export function RotatingWord({ words, interval = 2200, className = "" }: { words
         <motion.span
           key={words[i]}
           className="col-start-1 row-start-1"
-          initial={{ y: "100%", opacity: 0, filter: "blur(6px)" }}
-          animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
-          exit={{ y: "-100%", opacity: 0, filter: "blur(6px)" }}
+          initial={{ y: "100%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          exit={{ y: "-100%", opacity: 0 }}
           transition={{ duration: 0.6, ease: EASE }}
         >
           {words[i]}
@@ -141,8 +141,8 @@ export function Stagger({ children, className = "", gap = 0.08 }: { children: Re
       {children.map((c, i) => (
         <motion.div
           key={i}
-          initial={{ opacity: 0, y: 28, scale: 0.97, filter: "blur(6px)" }}
-          whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          initial={{ opacity: 0, y: 28, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.8, delay: i * gap, ease: EASE }}
         >

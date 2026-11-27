@@ -14,6 +14,8 @@ import { motion, useScroll, useSpring } from "framer-motion";
 export function Ambient() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Touch devices have no cursor: skip the spotlight entirely.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let raf = 0;
     let x = -9999;
     let y = -9999;
@@ -35,14 +37,10 @@ export function Ambient() {
       y = e.clientY;
       if (!raf) raf = requestAnimationFrame(paint);
     };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(paint);
-    };
+    // No scroll listener: measuring and restyling every card on each scroll frame forced repaints.
     window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);

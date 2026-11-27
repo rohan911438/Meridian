@@ -7,6 +7,7 @@ import { STOCK_ADDR, STOCK_LIST, type SessionIdx, type StockKey } from "./stocks
 import { TOKENS } from "./tokens";
 import { useTradeCap, capMessage } from "./useTradeCap";
 import { ERROR_COPY } from "./useExecute";
+import { useOracleHeal } from "./useOracleHeal";
 
 export type StockState = {
   key: StockKey;
@@ -140,17 +141,20 @@ export function useStockQuote(
     };
   }
   let error: string | undefined;
+  let errorName: string | undefined;
   if (q.error) {
     const e = q.error as unknown;
     if (e instanceof BaseError) {
       const rv = e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null;
-      const name = rv?.data?.errorName;
-      error = name ? ERROR_COPY[name] ?? name : e.shortMessage;
+      errorName = rv?.data?.errorName;
+      error = errorName ? ERROR_COPY[errorName] ?? errorName : "Couldn't load a quote. Retrying…";
     } else error = "Quote unavailable";
   }
+  const healing = useOracleHeal(enabled ? errorName : undefined, q.refetch);
+  if (healing) error = undefined;
   const raw = q.data as { usdIn: bigint; marketOpenIn: boolean; marketOpenOut: boolean } | undefined;
   const cap = useTradeCap(STOCK_ADDR.risk, tokenIn, tokenOut, enabled ? raw?.marketOpenIn : undefined, enabled ? raw?.marketOpenOut : undefined);
   const tooLarge = !!quote && cap !== undefined && quote.usdIn > cap;
   if (tooLarge && !error) error = capMessage(cap!, !!(raw?.marketOpenIn && raw?.marketOpenOut));
-  return { quote, error, tooLarge, isLoading: q.isLoading && enabled };
+  return { quote, error, tooLarge, healing, isLoading: (q.isLoading || healing) && enabled };
 }

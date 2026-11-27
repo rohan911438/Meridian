@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useInView } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { CountUp } from "@/components/fx/Kinetic";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -32,6 +32,15 @@ export function WeekStrip() {
     const id = setInterval(() => setNow(nyNow()), 60_000);
     return () => clearInterval(id);
   }, []);
+  // One observer for the whole grid (was 168 motion components, each with its own IntersectionObserver).
+  const gridRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(gridRef, { once: true, margin: "-40px" });
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!inView) return;
+    const t = setTimeout(() => setSettled(true), 1200); // drop stagger delays so hover feels instant
+    return () => clearTimeout(t);
+  }, [inView]);
 
   return (
     <div className="glass rounded-3xl p-5 sm:p-7">
@@ -65,7 +74,7 @@ export function WeekStrip() {
               </div>
             ))}
           </div>
-          <div className="mt-1.5 grid gap-[3px]">
+          <div ref={gridRef} className="mt-1.5 grid gap-[3px]">
             {DAYS.map((d, di) => (
               <div key={d} className="flex items-center gap-2">
                 <div className={`w-8 text-[11px] ${di > 4 ? "text-warn/70" : "text-white/45"}`}>{d}</div>
@@ -80,14 +89,11 @@ export function WeekStrip() {
                           ? "bg-[linear-gradient(90deg,rgba(251,191,36,0.16)_50%,rgba(94,234,212,0.8)_50%)]"
                           : "bg-warn/[0.13]";
                     return (
-                      <motion.div
+                      <div
                         key={h}
                         title={`${d} ${h}:00 ET · ${c === 2 ? "Regular session" : c === 1 ? "Opens 9:30" : "Market dark, gap risk accruing"}`}
-                        initial={{ opacity: 0, scale: 0.3 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true, margin: "-40px" }}
-                        transition={{ duration: 0.4, delay: di * 0.06 + h * 0.012, ease: [0.22, 1, 0.36, 1] }}
-                        className={`relative h-3.5 rounded-[3px] sm:h-[18px] transition-transform duration-200 hover:z-10 hover:scale-150 ${bg}`}
+                        style={settled ? undefined : { transitionDelay: `${di * 60 + h * 12}ms`, transitionDuration: "400ms" }}
+                        className={`relative h-3.5 rounded-[3px] sm:h-[18px] transition-[opacity,transform] duration-200 ease-[cubic-bezier(.22,1,.36,1)] hover:z-10 hover:scale-150 ${inView ? "scale-100 opacity-100" : "scale-[0.3] opacity-0"} ${bg}`}
                       >
                         {isNow && (
                           <>
@@ -95,7 +101,7 @@ export function WeekStrip() {
                             <span className="absolute -inset-[2px] rounded-[4px] border-2 border-white" />
                           </>
                         )}
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </div>

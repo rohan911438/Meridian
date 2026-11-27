@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
 const R = 1.6;
@@ -164,9 +164,33 @@ function Scene() {
 }
 
 export default function Globe() {
+  // Render only while the globe is on screen and the tab is visible. It used to redraw every frame forever,
+  // which on machines without GPU acceleration (WebGL emulated on the CPU) made the whole page scroll slowly.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(true);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "100px" });
+    io.observe(el);
+    const vis = () => setTabVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", vis);
+    };
+  }, []);
   return (
-    <Canvas camera={{ position: [0, 0, 5.2], fov: 42 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}>
-      <Scene />
-    </Canvas>
+    <div ref={wrap} className="h-full w-full">
+      <Canvas
+        frameloop={onScreen && tabVisible ? "always" : "never"}
+        camera={{ position: [0, 0, 5.2], fov: 42 }}
+        dpr={[1, 1.5]}
+        gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+      >
+        <Scene />
+      </Canvas>
+    </div>
   );
 }

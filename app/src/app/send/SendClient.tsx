@@ -34,7 +34,7 @@ export function SendClient() {
   const { execute, state, reset } = useExecute();
 
   const amountIn = useMemo(() => toUnits(amount, TOKENS[from].decimals), [amount, from]);
-  const { quote, error, tooLarge, isLoading } = useQuote(from, to, amountIn);
+  const { quote, error, tooLarge, healing, isLoading } = useQuote(from, to, amountIn);
 
   const balances = useReadContracts({
     contracts: address
@@ -237,6 +237,12 @@ export function SendClient() {
               </motion.div>
             )}
           </AnimatePresence>
+          {healing && amountIn > 0n && (
+            <div className="mt-3 flex items-center gap-2 rounded-2xl bg-white/[0.04] px-4 py-3 text-sm text-white/60">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-teal" />
+              Refreshing live prices from the oracle…
+            </div>
+          )}
           {error && amountIn > 0n && <div className="mt-3 rounded-2xl bg-bad/10 px-4 py-3 text-sm text-bad">{error}</div>}
 
           <div className="mt-4">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useAccount, usePublicClient, useWalletClient } from "wagmi";
+import { useAccount, usePublicClient, useSwitchChain, useWalletClient } from "wagmi";
 import { encodeFunctionData, type Abi, BaseError, ContractFunctionRevertedError } from "viem";
 import { eip5792Actions } from "viem/experimental";
 import { PAYMASTER_URL } from "./wagmi";
@@ -25,10 +25,18 @@ export function explainError(e: unknown): string {
     const revert = e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null;
     const name = revert?.data?.errorName;
     if (name) return ERROR_COPY[name] ?? name;
-    if (/rejected|denied/i.test(e.shortMessage)) return "You cancelled the request in your wallet.";
+    const all = `${e.shortMessage} ${e.details ?? ""} ${e.message}`;
+    if (/rejected|denied|cancel/i.test(all)) return "You cancelled the request in your wallet.";
+    if (/insufficient funds|exceeds the balance|gas required exceeds/i.test(all))
+      return 'Your wallet has no Base Sepolia ETH for gas. Tap "Get test funds": it sends gas too.';
+    if (/chain|network/i.test(e.shortMessage) && /match|switch|unsupported/i.test(all))
+      return "Your wallet is on the wrong network. Switch it to Base Sepolia and try again.";
+    if (/timed? ?out|took too long/i.test(all)) return "The network is slow right now. Check BaseScan, then try again.";
     return e.shortMessage;
   }
-  return e instanceof Error ? e.message : String(e);
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/rejected|denied|cancel/i.test(msg)) return "You cancelled the request in your wallet.";
+  return msg;
 }
 
 export const ERROR_COPY: Record<string, string> = {
@@ -52,19 +60,33 @@ export const ERROR_COPY: Record<string, string> = {
  * - Other wallets: sends each call in order and waits for each receipt.
  */
 export function useExecute() {
-  const { address } = useAccount();
+  const { address, chainId } = useAccount();
+  const { switchChainAsync } = useSwitchChain();
   const { data: walletClient } = useWalletClient();
   const publicClient = usePublicClient();
   const [state, setState] = useState<ExecState>({ status: "idle" });
 
   const execute = useCallback(
     async (calls: Call[], label: string) => {
+      if (address && publicClient && chainId !== publicClient.chain.id && !walletClient) {
+        try {
+          await switchChainAsync({ chainId: publicClient.chain.id });
+          setState({ status: "error", label, message: "Switched your wallet to Base Sepolia. Tap again to continue." });
+        } catch {
+          setState({ status: "error", label, message: "Your wallet is on the wrong network. Switch it to Base Sepolia and try again." });
+        }
+        return null;
+      }
       if (!walletClient || !publicClient || !address) {
         setState({ status: "error", label, message: "Connect a wallet first." });
         return null;
       }
       setState({ status: "pending", label });
       try {
+        // Wrong network (e.g. MetaMask on Ethereum mainnet) used to surface a raw viem chain-mismatch error.
+        if (chainId !== publicClient.chain.id) {
+          await switchChainAsync({ chainId: publicClient.chain.id });
+        }
         const wc = walletClient.extend(eip5792Actions());
         let batch = false;
         let sponsored = false;
@@ -88,15 +110,18 @@ export function useExecute() {
             })),
             capabilities: sponsored ? { paymasterService: { url: PAYMASTER_URL } } : undefined,
           });
+          let confirmed = false;
           for (let i = 0; i < 120; i++) {
             const s = await wc.getCallsStatus({ id });
             if (s.status === "CONFIRMED") {
+              confirmed = true;
               hashes = (s.receipts ?? []).map((r) => r.transactionHash);
               if ((s.receipts ?? []).some((r) => r.status !== "success")) throw new Error("Transaction reverted");
               break;
             }
             await new Promise((r) => setTimeout(r, 1000));
           }
+          if (!confirmed) throw new Error("The network is slow right now. Your transaction may still land: check your wallet's activity.");
         } else {
           for (const c of calls) {
             await publicClient.simulateContract({ ...c, args: c.args ?? [], account: address } as never);
@@ -113,7 +138,7 @@ export function useExecute() {
         return null;
       }
     },
-    [walletClient, publicClient, address],
+    [walletClient, publicClient, address, chainId, switchChainAsync],
   );
 
   return { execute, state, reset: () => setState({ status: "idle" }) };
